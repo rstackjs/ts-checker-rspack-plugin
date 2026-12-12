@@ -1,5 +1,3 @@
-import * as path from 'node:path';
-
 import type * as ts from 'typescript';
 
 import { getParsedConfig } from './config';
@@ -38,43 +36,6 @@ export function emitTsBuildInfoIfNeeded(builderProgram: ts.BuilderProgram) {
       (program as any).emitBuildInfo();
     }
   }
-}
-
-export function getTsBuildInfoEmitPath(compilerOptions: ts.CompilerOptions) {
-  if (typeof typescript.getTsBuildInfoEmitOutputFilePath === 'function') {
-    return typescript.getTsBuildInfoEmitOutputFilePath(compilerOptions);
-  }
-
-  const removeJsonExtension = (filePath: string) =>
-    filePath.endsWith('.json') ? filePath.slice(0, -'.json'.length) : filePath;
-
-  // based on the implementation from typescript
-  const configFile = compilerOptions.configFilePath as string;
-  if (!isIncrementalEnabled(compilerOptions)) {
-    return undefined;
-  }
-  if (compilerOptions.tsBuildInfoFile) {
-    return compilerOptions.tsBuildInfoFile;
-  }
-  const outPath = compilerOptions.outFile || compilerOptions.out;
-  let buildInfoExtensionLess;
-  if (outPath) {
-    buildInfoExtensionLess = removeJsonExtension(outPath);
-  } else {
-    if (!configFile) {
-      return undefined;
-    }
-    const configFileExtensionLess = removeJsonExtension(configFile);
-    buildInfoExtensionLess = compilerOptions.outDir
-      ? compilerOptions.rootDir
-        ? path.resolve(
-            compilerOptions.outDir,
-            path.relative(compilerOptions.rootDir, configFileExtensionLess),
-          )
-        : path.resolve(compilerOptions.outDir, path.basename(configFileExtensionLess))
-      : configFileExtensionLess;
-  }
-  return buildInfoExtensionLess + '.tsbuildinfo';
 }
 
 function isIncrementalEnabled(compilerOptions: ts.CompilerOptions) {
