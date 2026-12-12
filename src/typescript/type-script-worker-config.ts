@@ -4,15 +4,8 @@ import type * as rspack from '@rspack/core';
 
 import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite';
 import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options';
-import {
-  type ResolvedTypeScriptGoPackage,
-  resolveTypeScriptGoPackage,
-  type TypeScriptGoPackage,
-} from './type-script-go-package';
-import {
-  TYPESCRIPT_PACKAGE_JSON,
-  TYPESCRIPT_PREVIEW_PACKAGE_JSON,
-} from './type-script-go-constants';
+import { TYPESCRIPT_GO_REQUIREMENT } from './type-script-go-constants';
+import { getTypeScriptGoVersion } from './type-script-go-package';
 import type { TypeScriptWorkerOptions } from './type-script-worker-options';
 
 interface TypeScriptWorkerConfig {
@@ -28,13 +21,9 @@ interface TypeScriptWorkerConfig {
   resolveRoot?: string;
   typescriptPath: string;
   tsgo?: boolean;
-  tsgoPackage?: TypeScriptGoPackage;
 }
 
-type TypeScriptRuntimeConfig = Pick<
-  TypeScriptWorkerConfig,
-  'typescriptPath' | 'tsgo' | 'tsgoPackage'
->;
+type TypeScriptRuntimeConfig = Pick<TypeScriptWorkerConfig, 'typescriptPath' | 'tsgo'>;
 
 function resolveModule(request: string, resolveRoot?: string): string {
   return resolveRoot
@@ -42,74 +31,34 @@ function resolveModule(request: string, resolveRoot?: string): string {
     : require.resolve(request);
 }
 
-function resolveInstalledTsgoPackage(
-  resolveRoot?: string,
-): ResolvedTypeScriptGoPackage | undefined {
-  try {
-    const packageJsonPath = resolveModule(TYPESCRIPT_PACKAGE_JSON, resolveRoot);
-    const tsgoPackage = resolveTypeScriptGoPackage(packageJsonPath);
-
-    if (tsgoPackage?.tsgoPackage === 'typescript') {
-      return tsgoPackage;
+function resolveTypeScriptRuntimeConfig({
+  typescriptPath,
+  tsgo,
+  resolveRoot,
+}: Exclude<TypeScriptWorkerOptions, boolean>): TypeScriptRuntimeConfig {
+  if (tsgo !== false) {
+    let packageJsonPath = typescriptPath;
+    if (!packageJsonPath) {
+      try {
+        packageJsonPath = resolveModule('typescript/package.json', resolveRoot);
+      } catch {
+        // The JavaScript entry may still be resolvable.
+      }
     }
-  } catch {
-    // silent catch
+
+    if (packageJsonPath && getTypeScriptGoVersion(packageJsonPath)) {
+      return { typescriptPath: packageJsonPath, tsgo: true };
+    }
+
+    if (tsgo) {
+      const hint = typescriptPath
+        ? ' `typescript.typescriptPath` must be an absolute path to `typescript/package.json`.'
+        : '';
+      throw new Error(TYPESCRIPT_GO_REQUIREMENT + hint);
+    }
   }
 
-  return undefined;
-}
-
-function resolveDefaultPreviewPackageJsonPath(resolveRoot?: string): string {
-  try {
-    return resolveModule(TYPESCRIPT_PREVIEW_PACKAGE_JSON, resolveRoot);
-  } catch {
-    return TYPESCRIPT_PREVIEW_PACKAGE_JSON;
-  }
-}
-
-function resolveTypeScriptRuntimeConfig(
-  options: Exclude<TypeScriptWorkerOptions, boolean>,
-): TypeScriptRuntimeConfig {
-  if (options.typescriptPath) {
-    const tsgoPackage = resolveTypeScriptGoPackage(options.typescriptPath);
-    const tsgo =
-      options.tsgo === undefined && tsgoPackage?.tsgoPackage === 'typescript' ? true : options.tsgo;
-
-    return {
-      typescriptPath: options.typescriptPath,
-      ...(tsgo === undefined ? {} : { tsgo }),
-      ...(tsgo === true && tsgoPackage ? { tsgoPackage: tsgoPackage.tsgoPackage } : {}),
-    };
-  }
-
-  if (options.tsgo === false) {
-    return {
-      typescriptPath: resolveModule('typescript', options.resolveRoot),
-      tsgo: false,
-    };
-  }
-
-  const installedTsgoPackage = resolveInstalledTsgoPackage(options.resolveRoot);
-
-  if (installedTsgoPackage) {
-    return {
-      typescriptPath: installedTsgoPackage.packageJsonPath,
-      tsgo: true,
-      tsgoPackage: 'typescript',
-    };
-  }
-
-  if (options.tsgo === true) {
-    return {
-      typescriptPath: resolveDefaultPreviewPackageJsonPath(options.resolveRoot),
-      tsgo: true,
-      tsgoPackage: 'preview',
-    };
-  }
-
-  return {
-    typescriptPath: resolveModule('typescript', options.resolveRoot),
-  };
+  return { typescriptPath: typescriptPath || resolveModule('typescript', resolveRoot) };
 }
 
 function createTypeScriptWorkerConfig(
