@@ -2,9 +2,9 @@ name: CI/CD
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, v2]
   push:
-    branches: [main]
+    branches: [main, v2]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +17,9 @@ jobs:
       matrix:
         node: [22]
         os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - node: '20.19.0'
+            os: ubuntu-latest
       fail-fast: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
