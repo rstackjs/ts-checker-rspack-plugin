@@ -23,7 +23,7 @@ to get out-of-the-box experience.
 
 ## Installation
 
-This plugin requires Node.js `^20.19.0 || >=22.12.0`, Rspack `^1.0.0 || ^2.0.0`, and TypeScript `>=3.8.0`.
+This plugin requires Node.js `^20.19.0 || >=22.12.0`, Rspack `^2.0.0`, and TypeScript `>=3.8.0`.
 
 ```sh
 # with pnpm

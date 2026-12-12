@@ -64,7 +64,7 @@
     "typescript-7-1": "npm:typescript@7.1.0-dev.20261121.1"
   },
   "peerDependencies": {
-    "@rspack/core": "^1.0.0 || ^2.0.0",
+    "@rspack/core": "^2.0.0",
     "@typescript/native-preview": "^7.0.0-0",
     "typescript": ">=3.8.0"
   },
