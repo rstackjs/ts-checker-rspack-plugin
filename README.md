@@ -23,7 +23,7 @@ to get out-of-the-box experience.
 
 ## Installation
 
-This plugin requires Node.js `^20.19.0 || >=22.12.0`, Rspack `^2.0.0`, and TypeScript `>=3.8.0`.
+This plugin requires Node.js `^20.19.0 || >=22.12.0`, Rspack `^2.0.0`, and TypeScript `>=5.8.0`.
 
 If you use Rspack 1.x or an older version of TypeScript, install `ts-checker-rspack-plugin@1` and see the [1.x README](https://github.com/rstackjs/ts-checker-rspack-plugin/blob/v1.x/README.md).
 
@@ -640,7 +640,7 @@ module.exports = {
 
 ## Profiling types resolution
 
-When using TypeScript 4.3.0 or newer you can profile long type checks by setting "generateTrace" compiler option.
+To profile slow type checks, set the `generateTrace` compiler option.
 
 This is an instruction from [microsoft/TypeScript#40063](https://github.com/microsoft/TypeScript/pull/40063):
 

@@ -16,6 +16,6 @@
     "rstack": "^0.9.3",
     "ts-loader": "^9.6.2",
     "typescript": "^6.0.3",
-    "typescript-5-0": "npm:typescript@5.9.3"
+    "typescript-5-8": "npm:typescript@5.8.2"
   }
 }

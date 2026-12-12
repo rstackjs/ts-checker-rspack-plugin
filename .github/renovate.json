@@ -1,4 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>rstackjs/renovate"]
+  "extends": ["github>rstackjs/renovate"],
+  "ignoreDeps": ["typescript-5-8"]
 }

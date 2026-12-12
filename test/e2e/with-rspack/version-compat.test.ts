@@ -14,7 +14,7 @@ import {
 
 const require = createRequire(import.meta.url);
 
-test('supports the TypeScript 5.0 compatibility baseline', async () => {
+test('supports the TypeScript 5.8 compatibility baseline', async () => {
   const fixture = await createFixture('basic');
   await fixture.write(
     'tsconfig.json',
@@ -37,7 +37,7 @@ test('supports the TypeScript 5.0 compatibility baseline', async () => {
   const plugin = new TsCheckerRspackPlugin({
     typescript: {
       tsgo: false,
-      typescriptPath: require.resolve('typescript-5-0'),
+      typescriptPath: require.resolve('typescript-5-8'),
     },
   });
   const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
