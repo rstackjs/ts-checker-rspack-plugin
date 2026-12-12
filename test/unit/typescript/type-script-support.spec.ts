@@ -81,7 +81,7 @@ describe('typescript/type-script-support', () => {
   });
 
   it('throws error if there is no tsconfig.json file', async () => {
-    rs.mock('typescript', () => ({ version: '3.8.0' }));
+    rs.mock('typescript', () => ({ version: '5.8.2' }));
 
     const existsSyncSpy = rs.spyOn(fs, 'existsSync').mockImplementation(() => false);
 
