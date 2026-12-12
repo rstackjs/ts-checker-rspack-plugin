@@ -9,11 +9,7 @@ export function invalidateTsBuildInfo() {
   const parsedConfig = getParsedConfig();
 
   // try to remove outdated .tsbuildinfo file for incremental mode
-  if (
-    typeof typescript.getTsBuildInfoEmitOutputFilePath === 'function' &&
-    config.mode !== 'readonly' &&
-    parsedConfig.options.incremental
-  ) {
+  if (config.mode !== 'readonly' && parsedConfig.options.incremental) {
     const tsBuildInfoPath = typescript.getTsBuildInfoEmitOutputFilePath(parsedConfig.options);
     if (tsBuildInfoPath) {
       try {
