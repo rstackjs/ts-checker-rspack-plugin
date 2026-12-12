@@ -25,6 +25,8 @@ to get out-of-the-box experience.
 
 This plugin requires Node.js `^20.19.0 || >=22.12.0`, Rspack `^2.0.0`, and TypeScript `>=3.8.0`.
 
+If you use Rspack 1.x or an older version of TypeScript, install `ts-checker-rspack-plugin@1` and see the [1.x README](https://github.com/rstackjs/ts-checker-rspack-plugin/blob/v1.x/README.md).
+
 ```sh
 # with pnpm
 pnpm add -D ts-checker-rspack-plugin
