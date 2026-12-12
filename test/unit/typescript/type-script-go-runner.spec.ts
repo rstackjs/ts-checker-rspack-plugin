@@ -1,17 +1,12 @@
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
 import type { TypeScriptWorkerConfig } from 'src/typescript/type-script-worker-config';
 
+import { typeScript7PackageJsonPath } from '../../typescript-7';
+
 describe('typescript/type-script-go-runner', () => {
-  const tsgoPackageJsonPath = require.resolve('@typescript/native-preview/package.json');
-  const requireFromTypeScript7Example = createRequire(
-    path.resolve('examples/typescript-7/package.json'),
-  );
-  const typeScript7PackageJsonPath =
-    requireFromTypeScript7Example.resolve('typescript/package.json');
   const projectContext = path.resolve('project');
   const config: TypeScriptWorkerConfig = {
     enabled: true,
@@ -28,9 +23,8 @@ describe('typescript/type-script-go-runner', () => {
       global: false,
     },
     profile: false,
-    typescriptPath: tsgoPackageJsonPath,
+    typescriptPath: typeScript7PackageJsonPath,
     tsgo: true,
-    tsgoPackage: 'preview',
   };
   const tempDirs: string[] = [];
 
@@ -110,8 +104,6 @@ describe('typescript/type-script-go-runner', () => {
       ...config,
       configFile,
       context: projectPath,
-      typescriptPath: typeScript7PackageJsonPath,
-      tsgoPackage: 'typescript' as const,
     };
     const extensions = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.json'];
 
@@ -144,7 +136,6 @@ describe('typescript/type-script-go-runner', () => {
       configFile,
       context: projectPath,
       typescriptPath: require.resolve('typescript-7-1/package.json'),
-      tsgoPackage: 'typescript' as const,
     };
     const { getTypeScriptGoDependencies, shouldRefreshTypeScriptGoDependencies } =
       await import('src/typescript/type-script-go-runner');
@@ -191,8 +182,6 @@ describe('typescript/type-script-go-runner', () => {
       build: true,
       configFile,
       context: projectPath,
-      typescriptPath: typeScript7PackageJsonPath,
-      tsgoPackage: 'typescript',
     });
 
     expect(new Set(dependencies.files)).toEqual(new Set([configFile, childConfigFile, childFile]));
@@ -245,67 +234,13 @@ describe('typescript/type-script-go-runner', () => {
     );
   });
 
-  it('resolves the tsgo package from an absolute package.json path', async () => {
-    const { resolveTypeScriptGoPackageJsonPath } =
-      await import('src/typescript/type-script-go-runner');
-
-    expect(resolveTypeScriptGoPackageJsonPath(config)).toBe(tsgoPackageJsonPath);
-  });
-
-  it('rejects non-package-json tsgo paths', async () => {
-    const { resolveTypeScriptGoPackageJsonPath } =
-      await import('src/typescript/type-script-go-runner');
-
-    expect(() =>
-      resolveTypeScriptGoPackageJsonPath({
-        ...config,
-        typescriptPath: path.dirname(tsgoPackageJsonPath),
-      }),
-    ).toThrowError('typescriptPath option must be an absolute path');
-    expect(() =>
-      resolveTypeScriptGoPackageJsonPath({
-        ...config,
-        typescriptPath: '@typescript/native-preview/package.json',
-      }),
-    ).toThrowError('typescriptPath option must be an absolute path');
-  });
-
   it('resolves native executable from supported TypeScript package', async () => {
     const { packageJsonPath, nativeTscPath } = createTypeScriptPackage('7.1.0');
-    const { resolveTypeScriptGoBinPath, resolveTypeScriptGoExecutable } =
-      await import('src/typescript/type-script-go-runner');
+    const { resolveTypeScriptGoBinPath } = await import('src/typescript/type-script-go-runner');
 
     await expect(
-      resolveTypeScriptGoBinPath({
-        ...config,
-        typescriptPath: packageJsonPath,
-        tsgoPackage: 'typescript',
-      }),
+      resolveTypeScriptGoBinPath({ ...config, typescriptPath: packageJsonPath }),
     ).resolves.toBe(nativeTscPath);
-    await expect(
-      resolveTypeScriptGoExecutable({
-        ...config,
-        typescriptPath: packageJsonPath,
-        tsgoPackage: 'typescript',
-      }),
-    ).resolves.toEqual({
-      command: nativeTscPath,
-      args: [],
-    });
-  });
-
-  it('rejects tsgo package paths that were not classified by config', async () => {
-    const { packageJsonPath } = createTypeScriptPackage('6.0.3');
-    const { resolveTypeScriptGoPackageJsonPath } =
-      await import('src/typescript/type-script-go-runner');
-
-    expect(() =>
-      resolveTypeScriptGoPackageJsonPath({
-        ...config,
-        typescriptPath: packageJsonPath,
-        tsgoPackage: undefined,
-      }),
-    ).toThrowError('typescript@>=7');
   });
 
   it('extracts the error count from tsgo summary output', async () => {

@@ -6,10 +6,7 @@ import type { TypeScriptWorkerConfig } from 'src/typescript/type-script-worker-c
 describe('typescript/type-script-support', () => {
   let configuration: TypeScriptWorkerConfig;
   const tempDirs: string[] = [];
-  const tsgoRequirementMessage =
-    '`typescript.tsgo` requires `typescript` >= 7.0.0 or legacy `@typescript/native-preview`.';
-  const tsgoPathMessage =
-    '`typescript.typescriptPath` must be an absolute path to `typescript/package.json` or `@typescript/native-preview/package.json`.';
+  const tsgoRequirementMessage = '`typescript.tsgo` requires `typescript` >= 7.0.0.';
 
   function createTypeScriptPackage(version: string) {
     const packagePath = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-checker-typescript-support-'));
@@ -102,33 +99,6 @@ describe('typescript/type-script-support', () => {
     }
   });
 
-  it('throws error if typescript-go is enabled but native preview is not installed', async () => {
-    const { assertTypeScriptSupport } = await import('src/typescript/type-script-support');
-
-    let error: Error | undefined;
-
-    try {
-      const missingPackageJsonPath = path.join(
-        os.tmpdir(),
-        'ts-checker-native-preview-missing',
-        'package.json',
-      );
-
-      assertTypeScriptSupport({
-        ...configuration,
-        context: path.dirname(missingPackageJsonPath),
-        typescriptPath: missingPackageJsonPath,
-        tsgo: true,
-        tsgoPackage: 'preview',
-      });
-    } catch (caughtError) {
-      error = caughtError as Error;
-    }
-
-    expect(error?.message).toContain(tsgoRequirementMessage);
-    expect(error?.message).toContain(tsgoPathMessage);
-  });
-
   it('supports TypeScript package with native executable for tsgo', async () => {
     const packageJsonPath = createTypeScriptPackage('7.1.0');
     const { assertTypeScriptGoExecutable, assertTypeScriptSupport } =
@@ -137,7 +107,6 @@ describe('typescript/type-script-support', () => {
       ...configuration,
       typescriptPath: packageJsonPath,
       tsgo: true,
-      tsgoPackage: 'typescript',
     };
 
     expect(() => assertTypeScriptSupport(config)).not.toThrow();
@@ -159,88 +128,28 @@ describe('typescript/type-script-support', () => {
     );
   });
 
-  it('does not print the typescriptPath hint for the default typescript-go path', async () => {
-    const existsSyncSpy = rs
-      .spyOn(fs, 'existsSync')
-      .mockImplementation(
-        (filePath) => !filePath.toString().replace(/\\/g, '/').endsWith('/lib/getExePath.js'),
-      );
+  it('reports a missing executable resolver for a TypeScript 7 package', async () => {
+    const typescriptPath = createTypeScriptPackage('7.0.2');
+    fs.unlinkSync(path.join(path.dirname(typescriptPath), 'lib/getExePath.js'));
     const { assertTypeScriptSupport } = await import('src/typescript/type-script-support');
-    let error: Error | undefined;
 
-    try {
-      assertTypeScriptSupport({
-        ...configuration,
-        typescriptPath: require.resolve('@typescript/native-preview/package.json'),
-        tsgo: true,
-        tsgoPackage: 'preview',
-      });
-    } catch (caughtError) {
-      error = caughtError as Error;
-    } finally {
-      existsSyncSpy.mockRestore();
-    }
-
-    expect(error?.message).toContain(tsgoRequirementMessage);
-    expect(error?.message).not.toContain(tsgoPathMessage);
+    expect(() =>
+      assertTypeScriptSupport({ ...configuration, typescriptPath, tsgo: true }),
+    ).toThrowError(tsgoRequirementMessage);
   });
 
-  it('does not print the custom typescriptPath hint for the unresolved default tsgo path', async () => {
-    const { assertTypeScriptSupport } = await import('src/typescript/type-script-support');
-    let error: Error | undefined;
-
-    try {
-      assertTypeScriptSupport({
-        ...configuration,
-        // This is the internal fallback from createTypeScriptWorkerConfig when the
-        // optional peer dependency cannot be resolved, not a supported custom value.
-        typescriptPath: '@typescript/native-preview/package.json',
-        tsgo: true,
-        tsgoPackage: 'preview',
-      });
-    } catch (caughtError) {
-      error = caughtError as Error;
-    }
-
-    expect(error?.message).toContain(tsgoRequirementMessage);
-    expect(error?.message).toContain(
-      'Failed to resolve the native TypeScript executable: The typescriptPath option must be an absolute path to a package.json file when tsgo is enabled.',
-    );
-  });
-
-  it('throws error if the native TypeScript executable cannot be resolved', async () => {
-    const originalExistsSync = fs.existsSync;
-    const existsSyncSpy = rs.spyOn(fs, 'existsSync').mockImplementation((filePath) => {
-      const normalizedPath = filePath.toString().replace(/\\/g, '/');
-
-      if (/\/tsgo(?:\.exe)?$/.test(normalizedPath)) {
-        return false;
-      }
-
-      return originalExistsSync(filePath);
-    });
+  it('reports a missing native TypeScript executable', async () => {
+    const typescriptPath = createTypeScriptPackage('7.0.2');
+    fs.unlinkSync(path.join(path.dirname(typescriptPath), 'lib/tsc'));
     const { assertTypeScriptGoExecutable } = await import('src/typescript/type-script-support');
 
-    try {
-      let error: Error | undefined;
-
-      try {
-        await assertTypeScriptGoExecutable({
-          ...configuration,
-          typescriptPath: require.resolve('@typescript/native-preview/package.json'),
-          tsgo: true,
-          tsgoPackage: 'preview',
-        });
-      } catch (caughtError) {
-        error = caughtError as Error;
-      }
-
-      expect(error?.message).toContain(tsgoRequirementMessage);
-      expect(error?.message).toContain(
+    await expect(
+      assertTypeScriptGoExecutable({ ...configuration, typescriptPath, tsgo: true }),
+    ).rejects.toThrowError(
+      [
+        tsgoRequirementMessage,
         'Failed to resolve the native TypeScript executable: Executable not found',
-      );
-    } finally {
-      existsSyncSpy.mockRestore();
-    }
+      ].join(os.EOL),
+    );
   });
 });

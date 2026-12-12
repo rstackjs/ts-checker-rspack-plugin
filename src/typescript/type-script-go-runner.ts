@@ -14,18 +14,8 @@ import { AbortError } from '../utils/async/abort-error';
 import { isInsideAnotherPath } from '../utils/path/is-inside-another-path';
 
 import type { TypeScriptWorkerConfig } from './type-script-worker-config';
-import { readTsgoPackageJson } from './type-script-go-package';
-import {
-  TYPESCRIPT_GO_ISSUE_CODE,
-  TYPESCRIPT_PACKAGE,
-  TYPESCRIPT_PREVIEW_PACKAGE,
-  TYPESCRIPT_PREVIEW_PACKAGE_JSON,
-} from './type-script-go-constants';
-
-type TypeScriptGoExecutable = {
-  command: string;
-  args: string[];
-};
+import { TYPESCRIPT_GO_ISSUE_CODE } from './type-script-go-constants';
+import { getTypeScriptGoVersion } from './type-script-go-package';
 
 type TypeScriptGoShowConfig = {
   exclude?: string[];
@@ -34,42 +24,18 @@ type TypeScriptGoShowConfig = {
 };
 
 function supportsContentMappers(config: TypeScriptWorkerConfig): boolean {
-  const [major = 0, minor = 0] = (readTsgoPackageJson(config.typescriptPath).version || '')
-    .split('.')
-    .map(Number);
-  return major > 7 || (major === 7 && minor >= 1);
+  const version = getTypeScriptGoVersion(config.typescriptPath);
+  return !!version && (version.major > 7 || version.minor >= 1);
 }
 
-function resolveTypeScriptGoPackageJsonPath(config: TypeScriptWorkerConfig): string {
-  if (
-    !path.isAbsolute(config.typescriptPath) ||
-    path.basename(config.typescriptPath) !== 'package.json'
-  ) {
-    throw new Error(
-      `The typescriptPath option must be an absolute path to a package.json file when tsgo is enabled.`,
-    );
-  }
-
-  if (!config.tsgoPackage) {
-    throw new Error(
-      `The typescriptPath option must point to "${TYPESCRIPT_PREVIEW_PACKAGE_JSON}" or "${TYPESCRIPT_PACKAGE}@>=7".`,
-    );
-  }
-
-  return config.typescriptPath;
-}
-
-async function resolveTypeScriptGoNativeExecutablePath(
-  packageJsonPath: string,
-  packageName: string,
-): Promise<string> {
-  const getExePathPath = path.resolve(path.dirname(packageJsonPath), './lib/getExePath.js');
+async function resolveTypeScriptGoBinPath(config: TypeScriptWorkerConfig): Promise<string> {
+  const getExePathPath = path.resolve(path.dirname(config.typescriptPath), './lib/getExePath.js');
   const getExePathUrl = url.pathToFileURL(getExePathPath).href;
   const getExePathModule = await import(getExePathUrl);
   const getExePath = getExePathModule.default || getExePathModule.getExePath;
 
   if (typeof getExePath !== 'function') {
-    throw new Error(`Cannot resolve the native TypeScript executable from "${packageName}".`);
+    throw new Error('Cannot resolve the native TypeScript executable from "typescript".');
   }
 
   // Newer TypeScript versions take their Node modules from the caller.
@@ -82,36 +48,15 @@ async function resolveTypeScriptGoNativeExecutablePath(
   return executablePath;
 }
 
-async function resolveTypeScriptGoBinPath(config: TypeScriptWorkerConfig): Promise<string> {
-  const packageJsonPath = resolveTypeScriptGoPackageJsonPath(config);
-
-  if (config.tsgoPackage === 'typescript') {
-    return resolveTypeScriptGoNativeExecutablePath(packageJsonPath, TYPESCRIPT_PACKAGE);
-  }
-
-  return resolveTypeScriptGoNativeExecutablePath(packageJsonPath, TYPESCRIPT_PREVIEW_PACKAGE);
-}
-
-async function resolveTypeScriptGoExecutable(
-  config: TypeScriptWorkerConfig,
-): Promise<TypeScriptGoExecutable> {
-  const binPath = await resolveTypeScriptGoBinPath(config);
-
-  return {
-    command: binPath,
-    args: [],
-  };
-}
-
 async function runTypeScriptGoShowConfig(
-  executable: TypeScriptGoExecutable,
+  executable: string,
   configFile: string,
 ): Promise<TypeScriptGoShowConfig> {
   // TS 7's JavaScript config API is still unstable. The stable CLI exposes the
   // resolved root file list and project references through --showConfig.
   const { stdout } = await promisify(execFile)(
-    executable.command,
-    [...executable.args, '--project', configFile, '--showConfig', '--pretty', 'false'],
+    executable,
+    ['--project', configFile, '--showConfig', '--pretty', 'false'],
     {
       cwd: path.dirname(configFile),
       encoding: 'utf8',
@@ -358,7 +303,7 @@ async function runTypeScriptGo(
 ): Promise<Issue[]> {
   AbortError.throwIfAborted(signal);
 
-  const executable = await resolveTypeScriptGoExecutable(config);
+  const executable = await resolveTypeScriptGoBinPath(config);
   const args = createTypeScriptGoArgs(config);
   if (supportsContentMappers(config)) {
     const resolvedDependencies =
@@ -375,7 +320,7 @@ async function runTypeScriptGo(
   return new Promise((resolve, reject) => {
     let settled = false;
     let output = '';
-    const childProcess = spawn(executable.command, [...executable.args, ...args], {
+    const childProcess = spawn(executable, args, {
       cwd: config.context,
       stdio: ['inherit', 'pipe', 'pipe'],
     });
@@ -450,7 +395,7 @@ async function runTypeScriptGo(
 }
 
 async function getTypeScriptGoDependencies(config: TypeScriptWorkerConfig): Promise<FilesMatch> {
-  const executable = await resolveTypeScriptGoExecutable(config);
+  const executable = await resolveTypeScriptGoBinPath(config);
   const files = new Set<string>();
   const dirs = new Set<string>();
   const excluded = new Set<string>();
@@ -558,9 +503,7 @@ export {
   isTypeScriptGoIssue,
   isTypeScriptGoStatsError,
   parseTypeScriptGoIssues,
-  resolveTypeScriptGoExecutable,
   resolveTypeScriptGoBinPath,
-  resolveTypeScriptGoPackageJsonPath,
   runTypeScriptGo,
   shouldRefreshTypeScriptGoDependencies,
   toComparisonPath,

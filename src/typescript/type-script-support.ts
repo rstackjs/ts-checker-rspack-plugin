@@ -3,84 +3,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { TypeScriptWorkerConfig } from './type-script-worker-config';
-import { getTsgoPackage, readTsgoPackageJson } from './type-script-go-package';
-import {
-  TYPESCRIPT_PACKAGE,
-  TYPESCRIPT_PACKAGE_JSON,
-  TYPESCRIPT_PREVIEW_PACKAGE,
-  TYPESCRIPT_PREVIEW_PACKAGE_JSON,
-} from './type-script-go-constants';
-import {
-  resolveTypeScriptGoBinPath,
-  resolveTypeScriptGoPackageJsonPath,
-} from './type-script-go-runner';
-
-function isDefaultTypeScriptGoPath(typescriptPath: string): boolean {
-  if (typescriptPath === TYPESCRIPT_PREVIEW_PACKAGE_JSON) {
-    return true;
-  }
-
-  try {
-    if (typescriptPath === require.resolve(TYPESCRIPT_PREVIEW_PACKAGE_JSON)) {
-      return true;
-    }
-  } catch {
-    // silent catch
-  }
-
-  if (!path.isAbsolute(typescriptPath) || path.basename(typescriptPath) !== 'package.json') {
-    return false;
-  }
-
-  try {
-    return Boolean(getTsgoPackage(readTsgoPackageJson(typescriptPath)));
-  } catch {
-    return false;
-  }
-}
-
-function createTypeScriptGoSupportError(config: TypeScriptWorkerConfig, error?: unknown) {
-  const message = [
-    `\`typescript.tsgo\` requires \`${TYPESCRIPT_PACKAGE}\` >= 7.0.0 or legacy \`${TYPESCRIPT_PREVIEW_PACKAGE}\`.`,
-  ];
-
-  if (!isDefaultTypeScriptGoPath(config.typescriptPath)) {
-    message.push(
-      `\`typescript.typescriptPath\` must be an absolute path to \`${TYPESCRIPT_PACKAGE_JSON}\` or \`${TYPESCRIPT_PREVIEW_PACKAGE_JSON}\`.`,
-    );
-  }
-
-  if (error instanceof Error && error.message) {
-    message.push(`Failed to resolve the native TypeScript executable: ${error.message}`);
-  }
-
-  return new Error(message.join(os.EOL));
-}
-
-function assertTypeScriptGoSupport(config: TypeScriptWorkerConfig) {
-  try {
-    const tsgoPackageJsonPath = resolveTypeScriptGoPackageJsonPath(config);
-    const getExePathPath = path.resolve(path.dirname(tsgoPackageJsonPath), './lib/getExePath.js');
-
-    if (!fs.existsSync(getExePathPath)) {
-      throw new Error();
-    }
-  } catch (error) {
-    throw createTypeScriptGoSupportError(config, error);
-  }
-}
+import { TYPESCRIPT_GO_REQUIREMENT } from './type-script-go-constants';
+import { resolveTypeScriptGoBinPath } from './type-script-go-runner';
 
 async function assertTypeScriptGoExecutable(config: TypeScriptWorkerConfig) {
   try {
     await resolveTypeScriptGoBinPath(config);
   } catch (error) {
-    throw createTypeScriptGoSupportError(config, error);
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      [
+        TYPESCRIPT_GO_REQUIREMENT,
+        `Failed to resolve the native TypeScript executable: ${message}`,
+      ].join(os.EOL),
+      { cause: error },
+    );
   }
 }
 
 function assertTypeScriptSupport(config: TypeScriptWorkerConfig) {
   if (config.tsgo) {
-    assertTypeScriptGoSupport(config);
+    const getExePathPath = path.resolve(path.dirname(config.typescriptPath), './lib/getExePath.js');
+    if (!fs.existsSync(getExePathPath)) {
+      throw new Error(TYPESCRIPT_GO_REQUIREMENT);
+    }
   } else {
     if (path.basename(config.typescriptPath) === 'package.json') {
       throw new Error(
