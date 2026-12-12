@@ -9,6 +9,7 @@ import { createPluginState } from 'src/plugin-state';
 import type { RpcWorker } from 'src/rpc';
 import type { GetDependenciesWorker } from 'src/typescript/worker/get-dependencies-worker';
 import type { GetIssuesWorker } from 'src/typescript/worker/get-issues-worker';
+import { createControlledPromise } from 'src/utils/async/controlled-promise';
 
 it('passes changes from a canceled check to the next check', async () => {
   const logger = { log: rs.fn(), debug: rs.fn(), error: rs.fn(), warn: rs.fn(), info: rs.fn() };
@@ -24,7 +25,7 @@ it('passes changes from a canceled check to the next check', async () => {
   state.watching = true;
 
   const noIssues = { issues: [] };
-  const firstCheck = Promise.withResolvers<typeof noIssues>();
+  const firstCheck = createControlledPromise<typeof noIssues>();
   const getIssuesWorker = rs
     .fn<GetIssuesWorker>()
     .mockReturnValueOnce(firstCheck.promise)
