@@ -38,11 +38,8 @@ pnpm test:e2e
 | Incremental `package.json` handling            | `with-rspack/watch.test.ts`                                       |
 | Production output and declaration emission     | `with-rspack/build-and-emit.test.ts`                              |
 | `ts-loader` and Babel transpilation            | `with-rspack/loader-compat.test.ts`                               |
-| Rspack 1 and the TypeScript 5.0 test baseline  | `with-rspack/version-compat.test.ts`                              |
+| TypeScript version compatibility               | `with-rspack/version-compat.test.ts`                              |
 | Asynchronous dev-server overlay                | `with-rsbuild/overlay.test.ts`                                    |
 | Worker OOM messaging and restart               | deterministic hook and RPC unit tests                             |
 
-Webpack-only Node API and version permutations were intentionally not carried
-forward: the package supports Rspack, while focused smoke tests exercise the
-Rspack peer boundary and the TypeScript 5.0 test baseline without reinstalling
-obsolete matrices per case.
+The suite targets Rspack 2 and omits the legacy Webpack Node API and version matrix.
