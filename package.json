@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@rspack/lite-tapable": "^1.3.0",
-    "chokidar": "^4.0.3",
+    "chokidar": "^6.0.1",
     "memfs": "^4.80.1",
     "picocolors": "^1.1.1"
   },
