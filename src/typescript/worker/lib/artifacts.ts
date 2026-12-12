@@ -6,7 +6,6 @@ import type { FilesMatch } from '../../../files-match';
 
 import { getParsedConfig, parseConfig } from './config';
 import { system } from './system';
-import { getTsBuildInfoEmitPath } from './tsbuildinfo';
 import { typescript } from './typescript';
 import { config } from './worker-config';
 
@@ -41,7 +40,7 @@ function getArtifactsWorker(
     if (parsedConfig.options.outFile) {
       files.add(path.resolve(configFileContext, parsedConfig.options.outFile));
     }
-    const tsBuildInfoPath = getTsBuildInfoEmitPath(parsedConfig.options);
+    const tsBuildInfoPath = typescript.getTsBuildInfoEmitOutputFilePath(parsedConfig.options);
     if (tsBuildInfoPath) {
       files.add(path.resolve(configFileContext, tsBuildInfoPath));
     }
