@@ -14,8 +14,9 @@ browser can prove, currently the asynchronous Rsbuild error overlay.
   of parsing terminal output.
 - `with-rspack/` covers compiler and TypeScript integration.
 - `with-rsbuild/` covers Rsbuild behavior, including the browser overlay.
-- `package-contract.test.ts` packs and installs the publishable artifact in an
-  offline temporary consumer before type-checking its public API.
+- `package-contract.test.ts` installs the packed plugin in a temporary consumer,
+  loads it with ESM and CommonJS, runs both workers in async watch mode and
+  type-checks its public API.
 
 Run the suite with:
 
