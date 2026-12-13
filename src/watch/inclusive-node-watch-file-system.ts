@@ -161,15 +161,17 @@ class InclusiveNodeWatchFileSystem implements WatchFileSystem {
       this.dirsWatchers.delete(dirToUnwatch);
     });
     dirsToWatch.forEach((dirToWatch) => {
-      const interval = typeof options?.poll === 'number' ? options.poll : undefined;
+      const poll = options?.poll;
+      const interval =
+        typeof poll === 'number' && Number.isFinite(poll) && poll > 0 ? poll : undefined;
 
       const dirWatcher = chokidar.watch(dirToWatch, {
         ignoreInitial: true,
         ignorePermissionErrors: true,
         ignored: (path: string) => isIgnored(path),
-        usePolling: options?.poll ? true : undefined,
-        // chokidar v4 doesn't fall back to its defaults for options explicitly set to undefined
-        ...(interval !== undefined && { interval, binaryInterval: interval }),
+        backend: poll ? 'polling' : 'auto',
+        pollingInterval: interval,
+        pollingBinaryInterval: interval,
         alwaysStat: true,
         atomic: true,
         awaitWriteFinish: true,
