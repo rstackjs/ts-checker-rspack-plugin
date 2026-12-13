@@ -1,7 +1,7 @@
 import type { Dirent, Stats } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
+import { requireModule } from '../../../../utils/module.js';
 import type { FileSystem } from './file-system.js';
 import { realFileSystem } from './real-file-system.js';
 
@@ -19,7 +19,6 @@ interface MemFileSystem extends FileSystem {
 // the first mutation.
 let hasChanges = false;
 let mem: MemoryFileSystem | undefined;
-const requireModule = createRequire(__filename);
 
 function getMemoryFileSystem(): MemoryFileSystem {
   // Loading memfs initializes a complete virtual file system. Most readonly

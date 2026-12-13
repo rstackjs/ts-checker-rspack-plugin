@@ -1,6 +1,6 @@
 import type * as ts from 'typescript';
 
+import { requireModule } from '../../../utils/module.js';
 import { config } from './worker-config.js';
 
-// eslint-disable-next-line
-export const typescript: typeof ts = require(config.typescriptPath);
+export const typescript: typeof ts = requireModule(config.typescriptPath);
