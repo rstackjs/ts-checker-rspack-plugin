@@ -155,7 +155,11 @@ describe('InclusiveNodeWatchFileSystem', () => {
     }
   });
 
-  it.each([true, 50])('should watch dependency dirs with poll: %s', async (poll) => {
+  it.each([
+    { poll: true, backend: 'polling', interval: undefined },
+    { poll: 50, backend: 'polling', interval: 50 },
+    { poll: 0, backend: 'auto', interval: undefined },
+  ])('watches dependency dirs with poll: $poll', async ({ poll, backend, interval }) => {
     const dir = mkdtempSync(join(tmpdir(), 'ts-checker-watch-'));
     const chokidarWatch = rs.spyOn(chokidar, 'watch');
     const compiler = rspack({});
@@ -171,6 +175,7 @@ describe('InclusiveNodeWatchFileSystem', () => {
     ).watch([], [], [], Date.now(), { poll }, rs.fn(), rs.fn());
 
     const dirWatcher: FSWatcher = chokidarWatch.mock.results[0].value;
+    const watchOptions = chokidarWatch.mock.calls[0][1];
     const errors: unknown[] = [];
 
     dirWatcher.on('error', (error) => errors.push(error));
@@ -181,5 +186,8 @@ describe('InclusiveNodeWatchFileSystem', () => {
     rmSync(dir, { recursive: true, force: true });
 
     expect(errors).toEqual([]);
+    expect(watchOptions?.backend).toBe(backend);
+    expect(watchOptions?.pollingInterval).toBe(interval);
+    expect(watchOptions?.pollingBinaryInterval).toBe(interval);
   });
 });
