@@ -92,7 +92,7 @@ When the configured or default installed `typescript` package is major version 7
 
 The default package detection uses [`typescript.resolveRoot`](#resolveroot) when it is set.
 
-When `typescript.tsgo: true` is set without a custom [`typescriptPath`](#typescriptpath) and TypeScript 7+ is not installed, the plugin falls back to `@typescript/native-preview` for compatibility.
+Setting `typescript.tsgo: true` requires TypeScript 7 or later. With TypeScript 5.8 or 6, leave `tsgo` unset to use the JavaScript checker.
 
 If the checker output cannot be parsed safely, the raw output is printed and the build fails when it exits with errors.
 
@@ -124,8 +124,6 @@ yarn add -D typescript@latest
 # with pnpm
 pnpm add -D typescript@latest
 ```
-
-> The `@typescript/native-preview` path is kept only for compatibility. New setups should use TypeScript 7+ from the standard `typescript` package.
 
 Limitations:
 
@@ -486,7 +484,7 @@ new TsCheckerRspackPlugin({
 
 ### tsgo
 
-Enables the native TypeScript checker.
+Enables the native checker included in TypeScript 7 or later.
 
 When unset, the plugin enables it automatically when TypeScript 7+ is detected.
 

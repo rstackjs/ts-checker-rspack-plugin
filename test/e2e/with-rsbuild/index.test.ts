@@ -8,6 +8,7 @@ import {
   type CreateRsbuildOptions,
 } from '@rsbuild/core';
 import { TsCheckerRspackPlugin } from '../../../lib';
+import { typeScript7Root } from '../../typescript-7';
 import { getRandomPort, proxyConsole } from '@rstackjs/test-utils';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -243,6 +244,7 @@ test('should throw error and pipe diagnostics when using typescript-go', async (
             new TsCheckerRspackPlugin({
               typescript: {
                 tsgo: true,
+                resolveRoot: typeScript7Root,
                 configFile: './tsconfig.tsgo.json',
               },
             }),
@@ -284,6 +286,7 @@ test('should respect issue exclude for typescript-go diagnostics', async () => {
               },
               typescript: {
                 tsgo: true,
+                resolveRoot: typeScript7Root,
                 configFile: './tsconfig.tsgo.json',
               },
             }),
@@ -321,6 +324,7 @@ test('should rerun typescript-go on rebuild and update incremental build info', 
               async: false,
               typescript: {
                 tsgo: true,
+                resolveRoot: typeScript7Root,
                 configFile: './tsconfig.tsgo.json',
               },
             }),

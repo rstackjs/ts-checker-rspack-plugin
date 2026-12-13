@@ -1,6 +1,7 @@
 import { expect, test } from 'rstack/test';
 
 import { TsCheckerRspackPlugin } from '../../../lib';
+import { typeScript7Root } from '../../typescript-7';
 import { createFixture } from '../helpers/fixture';
 import {
   closeWatching,
@@ -117,7 +118,7 @@ test('rebuilds when an unbundled tsgo root file changes', async () => {
       fixture.root,
       new TsCheckerRspackPlugin({
         async: false,
-        typescript: { tsgo: true },
+        typescript: { resolveRoot: typeScript7Root },
       }),
     ),
   );

@@ -1,6 +1,7 @@
 import { expect, test } from 'rstack/test';
 
 import { TsCheckerRspackPlugin } from '../../../lib';
+import { typeScript7Root } from '../../typescript-7';
 import { createFixture } from '../helpers/fixture';
 import {
   closeCompiler,
@@ -50,7 +51,7 @@ test('builds unbuilt references with write-references despite tsconfig noEmit', 
     createRspackConfig(
       fixture.root,
       new TsCheckerRspackPlugin({
-        typescript: { tsgo: true, build: true, mode: 'write-references' },
+        typescript: { resolveRoot: typeScript7Root, build: true, mode: 'write-references' },
       }),
     ),
   );
@@ -73,7 +74,7 @@ test('filters emitted reference outputs without ignoring added source files', as
       fixture.root,
       new TsCheckerRspackPlugin({
         async: false,
-        typescript: { tsgo: true, build: true, mode: 'write-references' },
+        typescript: { resolveRoot: typeScript7Root, build: true, mode: 'write-references' },
       }),
     ),
   );
