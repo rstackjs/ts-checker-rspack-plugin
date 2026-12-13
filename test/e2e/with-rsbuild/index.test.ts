@@ -7,7 +7,7 @@ import {
   mergeRsbuildConfig,
   type CreateRsbuildOptions,
 } from '@rsbuild/core';
-import { TsCheckerRspackPlugin } from '../../../lib';
+import { TsCheckerRspackPlugin } from '../../../dist/index.js';
 import { typeScript7Root } from '../../typescript-7';
 import { getRandomPort, proxyConsole } from '@rstackjs/test-utils';
 

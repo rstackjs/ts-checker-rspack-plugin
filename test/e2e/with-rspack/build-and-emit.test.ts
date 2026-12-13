@@ -1,6 +1,6 @@
 import { expect, test } from 'rstack/test';
 
-import { TsCheckerRspackPlugin } from '../../../lib';
+import { TsCheckerRspackPlugin } from '../../../dist/index.js';
 import { createFixture } from '../helpers/fixture';
 import {
   closeCompiler,

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { expect, test } from 'rstack/test';
 import type { RuleSetRule } from '@rspack/core';
 
-import { TsCheckerRspackPlugin } from '../../../lib';
+import { TsCheckerRspackPlugin } from '../../../dist/index.js';
 import { createFixture } from '../helpers/fixture';
 import {
   closeCompiler,

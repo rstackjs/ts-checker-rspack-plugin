@@ -10,7 +10,7 @@ import {
   type Watching,
 } from '@rspack/core';
 
-import { TsCheckerRspackPlugin } from '../../../lib';
+import { TsCheckerRspackPlugin } from '../../../dist/index.js';
 
 export interface RecordedIssue {
   code: string;
