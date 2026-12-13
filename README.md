@@ -38,7 +38,7 @@ npm install -D ts-checker-rspack-plugin
 yarn add -D ts-checker-rspack-plugin
 ```
 
-The plugin is published as ESM. This minimal Rspack configuration uses [builtin:swc-loader](https://rspack.rs/guide/features/builtin-swc-loader) to compile TypeScript files.
+This minimal Rspack configuration uses [builtin:swc-loader](https://rspack.rs/guide/features/builtin-swc-loader) to compile TypeScript files.
 
 ```js
 // rspack.config.mjs
@@ -63,8 +63,6 @@ export default {
   plugins: [new TsCheckerRspackPlugin()],
 };
 ```
-
-On supported Node.js versions, CommonJS configurations can still load the plugin with `require('ts-checker-rspack-plugin')`.
 
 ## Modules resolution
 
@@ -455,7 +453,7 @@ Custom TypeScript path. The plugin selects the checker based on the resolved Typ
   - TypeScript 7+ uses the absolute path to `typescript/package.json`.
 - **Example:**
 
-Resolve TypeScript 7 relative to your Rspack config and convert the package URL to an absolute file path.
+Resolve TypeScript 7 from your Rspack config:
 
 ```js
 import { fileURLToPath } from 'node:url';
