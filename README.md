@@ -38,7 +38,7 @@ npm install -D ts-checker-rspack-plugin
 yarn add -D ts-checker-rspack-plugin
 ```
 
-The minimal Rspack config with [builtin:swc-loader](https://rspack.rs/guide/features/builtin-swc-loader).
+The plugin is published as ESM. This minimal Rspack configuration uses [builtin:swc-loader](https://rspack.rs/guide/features/builtin-swc-loader) to compile TypeScript files.
 
 ```js
 // rspack.config.mjs
@@ -64,16 +64,7 @@ export default {
 };
 ```
 
-If you are using CommonJS:
-
-```js
-// rspack.config.js
-const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin');
-
-module.exports = {
-  plugins: [new TsCheckerRspackPlugin()],
-};
-```
+On supported Node.js versions, CommonJS configurations can still load the plugin with `require('ts-checker-rspack-plugin')`.
 
 ## Modules resolution
 
@@ -460,18 +451,25 @@ Custom TypeScript path. The plugin selects the checker based on the resolved Typ
 
 - **Type:** `string`
 - **Default:**
-  - TypeScript 5.8 and 6 use the JavaScript entry, `require.resolve('typescript')`.
-  - TypeScript 7+ uses the absolute path to `package.json`, `require.resolve('typescript/package.json')`.
+  - TypeScript 5.8 and 6 use the JavaScript entry of the `typescript` package.
+  - TypeScript 7+ uses the absolute path to `typescript/package.json`.
 - **Example:**
 
-Use a specific TypeScript 7 installation:
+Resolve TypeScript 7 relative to your Rspack config and convert the package URL to an absolute file path.
 
 ```js
-new TsCheckerRspackPlugin({
-  typescript: {
-    typescriptPath: require.resolve('typescript/package.json'),
-  },
-});
+import { fileURLToPath } from 'node:url';
+import { TsCheckerRspackPlugin } from 'ts-checker-rspack-plugin';
+
+export default {
+  plugins: [
+    new TsCheckerRspackPlugin({
+      typescript: {
+        typescriptPath: fileURLToPath(import.meta.resolve('typescript/package.json')),
+      },
+    }),
+  ],
+};
 ```
 
 ## Issues options
@@ -575,34 +573,33 @@ This plugin provides some custom Rspack hooks:
 | `error`    | `SyncHook`                 | `compilation`         | An error occurred during issues checking.                                                                                                                          |
 | `issues`   | `SyncWaterfallHook`        | `issues, compilation` | Issues have been received and will be reported. It's a waterfall hook, so you can modify the list of received issues.                                              |
 
-To access plugin hooks and tap into the event, we need to use the `getCompilerHooks` static method.
-When we call this method with a [Rspack compiler instance](https://rspack.rs/api/javascript-api/compiler), it returns the object with
-[tapable](https://github.com/webpack/tapable) hooks where you can pass in your callbacks.
+Pass the [Rspack compiler](https://rspack.rs/api/javascript-api/compiler) to `TsCheckerRspackPlugin.getCompilerHooks()` to access the plugin's [tapable](https://github.com/webpack/tapable) hooks.
+This example logs a message while the checker is running and filters out warnings.
 
 ```js
-// ./src/rspack/MyRspackPlugin.js
-const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin');
+// src/rspack/MyRspackPlugin.mjs
+import { TsCheckerRspackPlugin } from 'ts-checker-rspack-plugin';
 
-class MyRspackPlugin {
+export default class MyRspackPlugin {
   apply(compiler) {
     const hooks = TsCheckerRspackPlugin.getCompilerHooks(compiler);
 
-    // log some message on waiting
-    hooks.waiting.tap('MyPlugin', () => {
-      console.log('waiting for issues');
+    hooks.waiting.tap('MyRspackPlugin', () => {
+      console.log('Waiting for type checking to finish...');
     });
-    // don't show warnings
-    hooks.issues.tap('MyPlugin', (issues) => issues.filter((issue) => issue.severity === 'error'));
+    hooks.issues.tap('MyRspackPlugin', (issues) =>
+      issues.filter((issue) => issue.severity === 'error'),
+    );
   }
 }
+```
 
-module.exports = MyRspackPlugin;
+```js
+// rspack.config.mjs
+import { TsCheckerRspackPlugin } from 'ts-checker-rspack-plugin';
+import MyRspackPlugin from './src/rspack/MyRspackPlugin.mjs';
 
-// rspack.config.js
-const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin');
-const MyRspackPlugin = require('./src/rspack/MyRspackPlugin');
-
-module.exports = {
+export default {
   /* ... */
   plugins: [new TsCheckerRspackPlugin(), new MyRspackPlugin()],
 };
