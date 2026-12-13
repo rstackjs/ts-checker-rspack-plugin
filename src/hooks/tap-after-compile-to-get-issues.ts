@@ -38,7 +38,7 @@ function tapAfterCompileToGetIssues(
       return;
     }
 
-    if (config.typescript.tsgo) {
+    if (config.typescript.useNativeChecker) {
       const internalIssues = issues.filter(isTypeScriptGoIssue);
       let visibleIssues = issues.filter((issue) => !isTypeScriptGoIssue(issue));
 

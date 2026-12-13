@@ -6,7 +6,6 @@ import type { TypeScriptWorkerConfig } from 'src/typescript/type-script-worker-c
 describe('typescript/type-script-support', () => {
   let configuration: TypeScriptWorkerConfig;
   const tempDirs: string[] = [];
-  const tsgoRequirementMessage = '`typescript.tsgo` requires `typescript` >= 7.0.0.';
 
   function createTypeScriptPackage(version: string) {
     const packagePath = fs.mkdtempSync(path.join(os.tmpdir(), 'ts-checker-typescript-support-'));
@@ -55,6 +54,7 @@ describe('typescript/type-script-support', () => {
       memoryLimit: 8192,
       profile: false,
       typescriptPath: require.resolve('typescript'),
+      useNativeChecker: false,
     };
   });
 
@@ -106,25 +106,24 @@ describe('typescript/type-script-support', () => {
     const config = {
       ...configuration,
       typescriptPath: packageJsonPath,
-      tsgo: true,
+      useNativeChecker: true,
     };
 
     expect(() => assertTypeScriptSupport(config)).not.toThrow();
     await expect(assertTypeScriptGoExecutable(config)).resolves.toBeUndefined();
   });
 
-  it('throws error if a package.json path is used without tsgo', async () => {
-    const packageJsonPath = createTypeScriptPackage('7.1.0');
+  it('rejects a package.json path for the JavaScript checker', async () => {
+    const packageJsonPath = createTypeScriptPackage('6.0.3');
     const { assertTypeScriptSupport } = await import('src/typescript/type-script-support');
 
     expect(() =>
       assertTypeScriptSupport({
         ...configuration,
         typescriptPath: packageJsonPath,
-        tsgo: false,
       }),
     ).toThrowError(
-      "When you use TsCheckerRspackPlugin without `typescript.tsgo`, `typescript.typescriptPath` should point to a path like `require.resolve('typescript')`.",
+      "Set `typescript.typescriptPath` to `require.resolve('typescript')` for TypeScript 5.8 or 6, or `require.resolve('typescript/package.json')` for TypeScript 7+.",
     );
   });
 
@@ -134,8 +133,8 @@ describe('typescript/type-script-support', () => {
     const { assertTypeScriptSupport } = await import('src/typescript/type-script-support');
 
     expect(() =>
-      assertTypeScriptSupport({ ...configuration, typescriptPath, tsgo: true }),
-    ).toThrowError(tsgoRequirementMessage);
+      assertTypeScriptSupport({ ...configuration, typescriptPath, useNativeChecker: true }),
+    ).toThrowError('Cannot find the native TypeScript executable resolver');
   });
 
   it('reports a missing native TypeScript executable', async () => {
@@ -144,12 +143,9 @@ describe('typescript/type-script-support', () => {
     const { assertTypeScriptGoExecutable } = await import('src/typescript/type-script-support');
 
     await expect(
-      assertTypeScriptGoExecutable({ ...configuration, typescriptPath, tsgo: true }),
+      assertTypeScriptGoExecutable({ ...configuration, typescriptPath, useNativeChecker: true }),
     ).rejects.toThrowError(
-      [
-        tsgoRequirementMessage,
-        'Failed to resolve the native TypeScript executable: Executable not found',
-      ].join(os.EOL),
+      'Failed to resolve the native TypeScript executable: Executable not found',
     );
   });
 });

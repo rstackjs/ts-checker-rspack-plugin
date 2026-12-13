@@ -56,7 +56,7 @@ function tapDoneToAsyncGetIssues(
 
     let visibleIssues: Issue[];
 
-    if (config.typescript.tsgo) {
+    if (config.typescript.useNativeChecker) {
       const internalIssues = issues.filter(isTypeScriptGoIssue);
       visibleIssues = issues.filter((issue) => !isTypeScriptGoIssue(issue));
 

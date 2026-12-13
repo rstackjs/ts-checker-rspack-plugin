@@ -36,7 +36,6 @@ test('supports the TypeScript 5.8 compatibility baseline', async () => {
 
   const plugin = new TsCheckerRspackPlugin({
     typescript: {
-      tsgo: false,
       typescriptPath: require.resolve('typescript-5-8'),
     },
   });

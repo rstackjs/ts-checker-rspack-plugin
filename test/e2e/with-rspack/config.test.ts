@@ -20,7 +20,6 @@ test('reloads TypeScript configuration changes in watch mode', { timeout: 30_000
   const fixture = await createFixture('basic');
   const plugin = new TsCheckerRspackPlugin({
     async: false,
-    typescript: { tsgo: false },
   });
   const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
   const recorder = recordCompiler(compiler);
@@ -76,7 +75,6 @@ test('applies configOverwrite to compiler options and root files', async () => {
     const plugin = new TsCheckerRspackPlugin({
       typescript: {
         configOverwrite: testCase.configOverwrite,
-        tsgo: false,
       },
     });
     const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
@@ -120,7 +118,6 @@ test('resolves configFile and context independently from process.cwd()', async (
       typescript: {
         configFile: 'config/tsconfig.json',
         context: fixture.root,
-        tsgo: false,
       },
     });
     return createCompiler(createRspackConfig(fixture.root, plugin));
@@ -157,7 +154,6 @@ test('uses a custom formatter for compilation issues', async () => {
 
   const plugin = new TsCheckerRspackPlugin({
     formatter: (issue) => `CUSTOM ${issue.code}: ${issue.message}`,
-    typescript: { tsgo: false },
   });
   const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
 

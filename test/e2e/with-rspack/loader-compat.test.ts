@@ -54,9 +54,7 @@ test.each([
     const fixture = await createFixture('basic');
     await fixture.replace('src/index.ts', 'add(1, 2)', "add(1, '2')");
 
-    const plugin = new TsCheckerRspackPlugin({
-      typescript: { tsgo: false },
-    });
+    const plugin = new TsCheckerRspackPlugin();
     const compiler = createCompiler(
       createRspackConfig(fixture.root, plugin, {
         module: {

@@ -24,7 +24,6 @@ test.each([{ build: false }, { build: true }])(
       typescript: {
         build,
         mode: 'readonly',
-        tsgo: false,
       },
     });
     const compiler = createCompiler(createRspackConfig(fixture.root, plugin));

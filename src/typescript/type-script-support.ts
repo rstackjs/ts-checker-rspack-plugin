@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { TypeScriptWorkerConfig } from './type-script-worker-config';
-import { TYPESCRIPT_GO_REQUIREMENT } from './type-script-go-constants';
 import { resolveTypeScriptGoBinPath } from './type-script-go-runner';
 
 async function assertTypeScriptGoExecutable(config: TypeScriptWorkerConfig) {
@@ -11,26 +10,24 @@ async function assertTypeScriptGoExecutable(config: TypeScriptWorkerConfig) {
     await resolveTypeScriptGoBinPath(config);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      [
-        TYPESCRIPT_GO_REQUIREMENT,
-        `Failed to resolve the native TypeScript executable: ${message}`,
-      ].join(os.EOL),
-      { cause: error },
-    );
+    throw new Error(`Failed to resolve the native TypeScript executable: ${message}`, {
+      cause: error,
+    });
   }
 }
 
 function assertTypeScriptSupport(config: TypeScriptWorkerConfig) {
-  if (config.tsgo) {
+  if (config.useNativeChecker) {
     const getExePathPath = path.resolve(path.dirname(config.typescriptPath), './lib/getExePath.js');
     if (!fs.existsSync(getExePathPath)) {
-      throw new Error(TYPESCRIPT_GO_REQUIREMENT);
+      throw new Error(
+        `Cannot find the native TypeScript executable resolver at "${getExePathPath}".`,
+      );
     }
   } else {
     if (path.basename(config.typescriptPath) === 'package.json') {
       throw new Error(
-        "When you use TsCheckerRspackPlugin without `typescript.tsgo`, `typescript.typescriptPath` should point to a path like `require.resolve('typescript')`.",
+        "Set `typescript.typescriptPath` to `require.resolve('typescript')` for TypeScript 5.8 or 6, or `require.resolve('typescript/package.json')` for TypeScript 7+.",
       );
     }
 

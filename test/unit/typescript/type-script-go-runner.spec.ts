@@ -24,7 +24,7 @@ describe('typescript/type-script-go-runner', () => {
     },
     profile: false,
     typescriptPath: typeScript7PackageJsonPath,
-    tsgo: true,
+    useNativeChecker: true,
   };
   const tempDirs: string[] = [];
 
