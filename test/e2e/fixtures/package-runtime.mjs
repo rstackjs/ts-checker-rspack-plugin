@@ -3,6 +3,12 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { rspack } from '@rspack/core';
 import { TsCheckerRspackPlugin } from 'ts-checker-rspack-plugin';
+import pkg from 'ts-checker-rspack-plugin/package.json' with { type: 'json' };
+
+assert.equal(pkg.version, TsCheckerRspackPlugin.version);
+await assert.rejects(import('ts-checker-rspack-plugin/lib/index.js'), {
+  code: 'ERR_PACKAGE_PATH_NOT_EXPORTED',
+});
 
 // Only async watch builds run the issues and dependencies workers separately.
 const compiler = rspack({
