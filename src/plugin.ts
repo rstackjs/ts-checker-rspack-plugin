@@ -19,7 +19,9 @@ import type { GetDependenciesWorker } from './typescript/worker/get-dependencies
 import type { GetIssuesWorker } from './typescript/worker/get-issues-worker.js';
 import { readFileSync } from 'node:fs';
 
-const pkgJson = JSON.parse(readFileSync(path.join(__dirname, '../package.json'), 'utf-8'));
+const pkgJson = JSON.parse(
+  readFileSync(path.join(import.meta.dirname, '../package.json'), 'utf-8'),
+);
 
 class TsCheckerRspackPlugin {
   /**
@@ -62,12 +64,12 @@ class TsCheckerRspackPlugin {
     }
 
     const getIssuesWorker = createRpcWorker<GetIssuesWorker>(
-      path.resolve(__dirname, './getIssuesWorker.js'),
+      path.resolve(import.meta.dirname, './getIssuesWorker.js'),
       config.typescript,
       config.typescript.memoryLimit,
     );
     const getDependenciesWorker = createRpcWorker<GetDependenciesWorker>(
-      path.resolve(__dirname, './getDependenciesWorker.js'),
+      path.resolve(import.meta.dirname, './getDependenciesWorker.js'),
       config.typescript,
     );
 
