@@ -1,5 +1,5 @@
 import { exec, execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -46,7 +46,7 @@ function quoteWindowsCommandArgument(argument: string): string {
   return `"${argument}"`;
 }
 
-test('publishes a package whose TypeScript options are usable by consumers', async () => {
+test('supports ESM, CommonJS and type checking in a consumer of the packed plugin', async () => {
   const packageRoot = process.cwd();
   const temporaryDirectory = await realpath(
     await mkdtemp(join(tmpdir(), 'ts-checker package contract-')),
@@ -113,6 +113,25 @@ test('publishes a package whose TypeScript options are usable by consumers', asy
     );
 
     await execPnpm(['install', '--prefer-offline', '--ignore-workspace'], consumerDirectory);
+
+    await execFileAsync(
+      process.execPath,
+      [
+        '--input-type=commonjs',
+        '--eval',
+        "const { TsCheckerRspackPlugin } = require('ts-checker-rspack-plugin'); new TsCheckerRspackPlugin();",
+      ],
+      { cwd: consumerDirectory },
+    );
+
+    await copyFile(
+      join(packageRoot, 'test/e2e/fixtures/package-runtime.mjs'),
+      join(consumerDirectory, 'package-runtime.mjs'),
+    );
+    await execFileAsync(process.execPath, ['package-runtime.mjs'], {
+      cwd: consumerDirectory,
+      timeout: 30_000,
+    });
 
     let typeCheckFailure: CommandFailure | undefined;
     try {
