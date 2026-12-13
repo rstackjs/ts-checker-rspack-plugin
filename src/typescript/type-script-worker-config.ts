@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import type * as rspack from '@rspack/core';
 
+import { resolveModule } from '../utils/module.js';
 import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite.js';
 import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options.js';
 import { getTypeScriptGoVersion } from './type-script-go-package.js';
@@ -23,12 +24,6 @@ interface TypeScriptWorkerConfig {
 }
 
 type TypeScriptRuntimeConfig = Pick<TypeScriptWorkerConfig, 'typescriptPath' | 'useNativeChecker'>;
-
-function resolveModule(request: string, resolveRoot?: string): string {
-  return resolveRoot
-    ? require.resolve(request, { paths: [resolveRoot] })
-    : require.resolve(request);
-}
 
 function resolveTypeScriptRuntimeConfig({
   typescriptPath,

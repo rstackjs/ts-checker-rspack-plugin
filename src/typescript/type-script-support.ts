@@ -2,6 +2,7 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { requireModule } from '../utils/module.js';
 import type { TypeScriptWorkerConfig } from './type-script-worker-config.js';
 import { resolveTypeScriptGoBinPath } from './type-script-go-runner.js';
 
@@ -34,8 +35,7 @@ function assertTypeScriptSupport(config: TypeScriptWorkerConfig) {
     let typescriptVersion: string | undefined;
 
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      typescriptVersion = require(config.typescriptPath).version;
+      typescriptVersion = requireModule(config.typescriptPath).version;
     } catch {
       // silent catch
     }
