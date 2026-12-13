@@ -2,7 +2,7 @@ import { createRsbuild } from '@rsbuild/core';
 import { getRandomPort } from '@rstackjs/test-utils';
 import { expect, test } from '@rstest/playwright';
 
-import { TsCheckerRspackPlugin } from '../../../lib';
+import { TsCheckerRspackPlugin } from '../../../dist/index.js';
 import { createFixture } from '../helpers/fixture';
 
 test('shows and clears asynchronous type errors in the browser overlay', async ({ page }) => {

@@ -2,7 +2,6 @@
 *.log
 
 # Package artifacts
-/lib
 dist
 
 # E2E tests lock file cache dir
