@@ -1,12 +1,12 @@
 import type * as ts from 'typescript';
 
-import { getConfigFilePathFromBuilderProgram, getParsedConfig } from '../config';
-import { updateDiagnostics, getDiagnosticsOfProgram } from '../diagnostics';
-import { createWatchSolutionBuilderHost } from '../host/watch-solution-builder-host';
-import { startTracingIfNeeded, stopTracingIfNeeded } from '../tracing';
-import { emitTsBuildInfoIfNeeded } from '../tsbuildinfo';
-import { typescript } from '../typescript';
-import { config } from '../worker-config';
+import { getConfigFilePathFromBuilderProgram, getParsedConfig } from '../config.js';
+import { updateDiagnostics, getDiagnosticsOfProgram } from '../diagnostics.js';
+import { createWatchSolutionBuilderHost } from '../host/watch-solution-builder-host.js';
+import { startTracingIfNeeded, stopTracingIfNeeded } from '../tracing.js';
+import { emitTsBuildInfoIfNeeded } from '../tsbuildinfo.js';
+import { typescript } from '../typescript.js';
+import { config } from '../worker-config.js';
 
 let solutionBuilderHost:
   ts.SolutionBuilderWithWatchHost<ts.SemanticDiagnosticsBuilderProgram> | undefined;

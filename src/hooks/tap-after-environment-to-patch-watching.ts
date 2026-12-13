@@ -1,9 +1,9 @@
 import type * as rspack from '@rspack/core';
 
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import { InclusiveNodeWatchFileSystem } from '../watch/inclusive-node-watch-file-system';
-import type { WatchFileSystem } from '../watch/watch-file-system';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import { InclusiveNodeWatchFileSystem } from '../watch/inclusive-node-watch-file-system.js';
+import type { WatchFileSystem } from '../watch/watch-file-system.js';
 
 function tapAfterEnvironmentToPatchWatching(
   compiler: rspack.Compiler,

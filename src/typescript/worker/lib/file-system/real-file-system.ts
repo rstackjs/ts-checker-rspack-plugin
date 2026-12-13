@@ -3,7 +3,7 @@ import { dirname, basename, join, normalize } from 'node:path';
 
 import fs from 'node:fs';
 
-import type { FileSystem } from './file-system';
+import type { FileSystem } from './file-system.js';
 
 const existsCache = new Map<string, boolean>();
 const normalizedPathCache = new Map<string, string>();

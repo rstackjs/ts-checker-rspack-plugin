@@ -6,16 +6,16 @@ import url from 'node:url';
 import { promisify } from 'node:util';
 import { parseTsconfig } from 'get-tsconfig';
 
-import type { FilesChange } from '../files-change';
-import type { FilesMatch } from '../files-match';
-import type { Issue, IssueDefaultSeverity } from '../issue';
-import type { Logger } from '../logger';
-import { AbortError } from '../utils/async/abort-error';
-import { isInsideAnotherPath } from '../utils/path/is-inside-another-path';
+import type { FilesChange } from '../files-change.js';
+import type { FilesMatch } from '../files-match.js';
+import type { Issue, IssueDefaultSeverity } from '../issue/index.js';
+import type { Logger } from '../logger.js';
+import { AbortError } from '../utils/async/abort-error.js';
+import { isInsideAnotherPath } from '../utils/path/is-inside-another-path.js';
 
-import type { TypeScriptWorkerConfig } from './type-script-worker-config';
-import { TYPESCRIPT_GO_ISSUE_CODE } from './type-script-go-constants';
-import { getTypeScriptGoVersion } from './type-script-go-package';
+import type { TypeScriptWorkerConfig } from './type-script-worker-config.js';
+import { TYPESCRIPT_GO_ISSUE_CODE } from './type-script-go-constants.js';
+import { getTypeScriptGoVersion } from './type-script-go-package.js';
 
 type TypeScriptGoShowConfig = {
   exclude?: string[];

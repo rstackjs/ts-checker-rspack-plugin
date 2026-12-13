@@ -1,4 +1,4 @@
-import type { Issue } from './index';
+import type { Issue } from './index.js';
 
 type IssuePredicate = (issue: Issue) => boolean;
 

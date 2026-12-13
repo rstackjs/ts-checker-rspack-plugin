@@ -1,9 +1,9 @@
 import type * as ts from 'typescript';
 
-import { getParsedConfig } from './config';
-import { system } from './system';
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { getParsedConfig } from './config.js';
+import { system } from './system.js';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 export function invalidateTsBuildInfo() {
   const parsedConfig = getParsedConfig();

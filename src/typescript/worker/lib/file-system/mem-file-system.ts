@@ -2,8 +2,8 @@ import type { Dirent, Stats } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
-import type { FileSystem } from './file-system';
-import { realFileSystem } from './real-file-system';
+import type { FileSystem } from './file-system.js';
+import { realFileSystem } from './real-file-system.js';
 
 type MemoryFileSystem = (typeof import('memfs'))['fs'];
 

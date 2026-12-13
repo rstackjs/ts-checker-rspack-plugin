@@ -1,11 +1,11 @@
 import type * as ts from 'typescript';
 
-import { getConfigFilePathFromProgram, getParsedConfig } from '../config';
-import { updateDiagnostics, getDiagnosticsOfProgram } from '../diagnostics';
-import { emitDtsIfNeeded } from '../emit';
-import { createCompilerHost } from '../host/compiler-host';
-import { startTracingIfNeeded, stopTracingIfNeeded } from '../tracing';
-import { typescript } from '../typescript';
+import { getConfigFilePathFromProgram, getParsedConfig } from '../config.js';
+import { updateDiagnostics, getDiagnosticsOfProgram } from '../diagnostics.js';
+import { emitDtsIfNeeded } from '../emit.js';
+import { createCompilerHost } from '../host/compiler-host.js';
+import { startTracingIfNeeded, stopTracingIfNeeded } from '../tracing.js';
+import { typescript } from '../typescript.js';
 
 let compilerHost: ts.CompilerHost | undefined;
 let program: ts.Program | undefined;

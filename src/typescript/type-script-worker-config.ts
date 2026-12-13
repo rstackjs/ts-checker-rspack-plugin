@@ -2,10 +2,10 @@ import path from 'node:path';
 
 import type * as rspack from '@rspack/core';
 
-import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite';
-import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options';
-import { getTypeScriptGoVersion } from './type-script-go-package';
-import type { TypeScriptWorkerOptions } from './type-script-worker-options';
+import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite.js';
+import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options.js';
+import { getTypeScriptGoVersion } from './type-script-go-package.js';
+import type { TypeScriptWorkerOptions } from './type-script-worker-options.js';
 
 interface TypeScriptWorkerConfig {
   enabled: boolean;

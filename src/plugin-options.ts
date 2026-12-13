@@ -1,7 +1,7 @@
-import type { FormatterOptions } from './formatter';
-import type { IssueOptions } from './issue/issue-options';
-import type { Logger } from './logger';
-import type { TypeScriptWorkerOptions } from './typescript/type-script-worker-options';
+import type { FormatterOptions } from './formatter/index.js';
+import type { IssueOptions } from './issue/issue-options.js';
+import type { Logger } from './logger.js';
+import type { TypeScriptWorkerOptions } from './typescript/type-script-worker-options.js';
 
 interface TsCheckerRspackPluginOptions {
   async?: boolean;

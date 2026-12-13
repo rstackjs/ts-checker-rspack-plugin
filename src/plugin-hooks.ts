@@ -1,8 +1,8 @@
 import { SyncHook, SyncWaterfallHook, AsyncSeriesWaterfallHook } from '@rspack/lite-tapable';
 import type * as rspack from '@rspack/core';
 
-import type { FilesChange } from './files-change';
-import type { Issue } from './issue';
+import type { FilesChange } from './files-change.js';
+import type { Issue } from './issue/index.js';
 
 const compilerHookMap = new WeakMap<
   rspack.Compiler | rspack.MultiCompiler,

@@ -3,9 +3,9 @@ import os from 'node:os';
 import { codeFrameColumns } from '@babel/code-frame';
 import fs from 'node:fs';
 
-import { createBasicFormatter } from './basic-formatter';
-import type { Formatter } from './formatter';
-import type { BabelCodeFrameOptions } from './types/babel__code-frame';
+import { createBasicFormatter } from './basic-formatter.js';
+import type { Formatter } from './formatter.js';
+import type { BabelCodeFrameOptions } from './types/babel__code-frame.js';
 
 function createCodeFrameFormatter(options?: BabelCodeFrameOptions): Formatter {
   const basicFormatter = createBasicFormatter();

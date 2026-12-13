@@ -1,14 +1,14 @@
-import type { FilesChange } from '../../files-change';
-import type { FilesMatch } from '../../files-match';
-import { exposeRpc } from '../../rpc';
+import type { FilesChange } from '../../files-change.js';
+import type { FilesMatch } from '../../files-match.js';
+import { exposeRpc } from '../../rpc/index.js';
 
 import {
   didConfigFileChanged,
   didDependenciesProbablyChanged,
   invalidateConfig,
-} from './lib/config';
-import { getDependencies, invalidateDependencies } from './lib/dependencies';
-import { system } from './lib/system';
+} from './lib/config.js';
+import { getDependencies, invalidateDependencies } from './lib/dependencies.js';
+import { system } from './lib/system.js';
 
 const getDependenciesWorker = (change: FilesChange): FilesMatch => {
   system.invalidateCache();

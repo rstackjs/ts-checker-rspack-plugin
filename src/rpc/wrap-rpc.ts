@@ -1,9 +1,9 @@
 import type { ChildProcess } from 'node:child_process';
 
-import { createControlledPromise } from '../utils/async/controlled-promise';
+import { createControlledPromise } from '../utils/async/controlled-promise.js';
 
-import { RpcExitError } from './rpc-error';
-import type { RpcRemoteMethod, RpcMessage } from './types';
+import { RpcExitError } from './rpc-error.js';
+import type { RpcRemoteMethod, RpcMessage } from './types.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function wrapRpc<T extends (...args: any[]) => any>(

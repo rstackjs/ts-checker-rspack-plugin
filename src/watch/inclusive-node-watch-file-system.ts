@@ -7,14 +7,14 @@ import { minimatch } from 'minimatch';
 import isGlob from 'is-glob';
 import type { Compiler } from '@rspack/core';
 
-import { clearFilesChange, updateFilesChange } from '../files-change';
-import { isContentMapperFile } from '../files-match';
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import { isInsideAnotherPath } from '../utils/path/is-inside-another-path';
-import { toComparisonPath } from '../typescript/type-script-go-runner';
+import { clearFilesChange, updateFilesChange } from '../files-change.js';
+import { isContentMapperFile } from '../files-match.js';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import { isInsideAnotherPath } from '../utils/path/is-inside-another-path.js';
+import { toComparisonPath } from '../typescript/type-script-go-runner.js';
 
-import type { WatchFileSystem } from './watch-file-system';
+import type { WatchFileSystem } from './watch-file-system.js';
 
 const BUILTIN_IGNORED_DIRS = ['.git'];
 

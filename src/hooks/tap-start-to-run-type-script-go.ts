@@ -1,15 +1,15 @@
 import type * as rspack from '@rspack/core';
 
-import type { FilesChange } from '../files-change';
-import { aggregateFilesChanges, consumeFilesChange } from '../files-change';
-import { isContentMapperFile, type FilesMatch } from '../files-match';
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { TsCheckerRspackPluginConfig } from '../plugin-config';
-import { getPluginHooks } from '../plugin-hooks';
-import { issuesPool } from '../plugin-pools';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import { assertTypeScriptGoExecutable } from '../typescript/type-script-support';
-import { AbortError } from '../utils/async/abort-error';
+import type { FilesChange } from '../files-change.js';
+import { aggregateFilesChanges, consumeFilesChange } from '../files-change.js';
+import { isContentMapperFile, type FilesMatch } from '../files-match.js';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
+import { getPluginHooks } from '../plugin-hooks.js';
+import { issuesPool } from '../plugin-pools.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import { assertTypeScriptGoExecutable } from '../typescript/type-script-support.js';
+import { AbortError } from '../utils/async/abort-error.js';
 import {
   getTypeScriptGoDependencies,
   isTypeScriptGoIssue,
@@ -17,11 +17,11 @@ import {
   runTypeScriptGo,
   shouldRefreshTypeScriptGoDependencies,
   toComparisonPath,
-} from '../typescript/type-script-go-runner';
+} from '../typescript/type-script-go-runner.js';
 
-import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap';
-import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues';
-import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues';
+import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap.js';
+import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues.js';
+import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues.js';
 
 const hiddenTypeScriptGoErrors = Symbol('hiddenTypeScriptGoErrors');
 const STYLE_FILE = /\.(css|scss|sass|less|styl)$/i;

@@ -1,19 +1,19 @@
 import type * as rspack from '@rspack/core';
 
-import type { FilesChange } from '../files-change';
-import { aggregateFilesChanges, consumeFilesChange } from '../files-change';
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { TsCheckerRspackPluginConfig } from '../plugin-config';
-import { getPluginHooks } from '../plugin-hooks';
-import { dependenciesPool, issuesPool } from '../plugin-pools';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import type { RpcWorker } from '../rpc';
-import type { GetDependenciesWorker } from '../typescript/worker/get-dependencies-worker';
-import type { GetIssuesWorker } from '../typescript/worker/get-issues-worker';
+import type { FilesChange } from '../files-change.js';
+import { aggregateFilesChanges, consumeFilesChange } from '../files-change.js';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
+import { getPluginHooks } from '../plugin-hooks.js';
+import { dependenciesPool, issuesPool } from '../plugin-pools.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import type { RpcWorker } from '../rpc/index.js';
+import type { GetDependenciesWorker } from '../typescript/worker/get-dependencies-worker.js';
+import type { GetIssuesWorker } from '../typescript/worker/get-issues-worker.js';
 
-import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap';
-import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues';
-import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues';
+import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap.js';
+import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues.js';
+import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues.js';
 
 function tapStartToRunWorkers(
   compiler: rspack.Compiler,

@@ -1,9 +1,9 @@
 import type * as ts from 'typescript';
 
-import { system } from '../system';
-import { typescript } from '../typescript';
+import { system } from '../system.js';
+import { typescript } from '../typescript.js';
 
-import { createWatchCompilerHost } from './watch-compiler-host';
+import { createWatchCompilerHost } from './watch-compiler-host.js';
 
 export function createWatchSolutionBuilderHost<TProgram extends ts.BuilderProgram>(
   parsedConfig: ts.ParsedCommandLine,

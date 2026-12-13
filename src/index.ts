@@ -1,3 +1,3 @@
-import { TsCheckerRspackPlugin } from './plugin';
+import { TsCheckerRspackPlugin } from './plugin.js';
 
 export { TsCheckerRspackPlugin };

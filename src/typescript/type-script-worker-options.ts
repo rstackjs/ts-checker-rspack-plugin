@@ -1,5 +1,5 @@
-import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite';
-import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options';
+import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite.js';
+import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options.js';
 
 type TypeScriptWorkerOptions = {
   memoryLimit?: number;

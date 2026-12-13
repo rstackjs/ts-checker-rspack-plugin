@@ -2,14 +2,14 @@ import { dirname, join } from 'node:path';
 
 import type * as ts from 'typescript';
 
-import type { FilesMatch } from '../../../files-match';
-import { forwardSlash } from '../../../utils/path/forward-slash';
+import type { FilesMatch } from '../../../files-match.js';
+import { forwardSlash } from '../../../utils/path/forward-slash.js';
 
-import { memFileSystem } from './file-system/mem-file-system';
-import { passiveFileSystem } from './file-system/passive-file-system';
-import { realFileSystem } from './file-system/real-file-system';
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { memFileSystem } from './file-system/mem-file-system.js';
+import { passiveFileSystem } from './file-system/passive-file-system.js';
+import { realFileSystem } from './file-system/real-file-system.js';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 export interface ControlledTypeScriptSystem extends ts.System {
   // control watcher

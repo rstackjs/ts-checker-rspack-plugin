@@ -1,5 +1,5 @@
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 interface TypeScriptPerformance {
   enable?(): void;

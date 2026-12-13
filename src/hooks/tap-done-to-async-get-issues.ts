@@ -1,17 +1,17 @@
 import pc from 'picocolors';
 import type * as rspack from '@rspack/core';
 
-import { statsFormatter } from '../formatter/stats-formatter';
-import { createRspackFormatter } from '../formatter/rspack-formatter';
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { Issue } from '../issue';
-import { IssueRspackError } from '../issue/issue-rspack-error';
-import type { TsCheckerRspackPluginConfig } from '../plugin-config';
-import { getPluginHooks } from '../plugin-hooks';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import { isPending } from '../utils/async/is-pending';
-import { wait } from '../utils/async/wait';
-import { isTypeScriptGoIssue } from '../typescript/type-script-go-runner';
+import { statsFormatter } from '../formatter/stats-formatter.js';
+import { createRspackFormatter } from '../formatter/rspack-formatter.js';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { Issue } from '../issue/index.js';
+import { IssueRspackError } from '../issue/issue-rspack-error.js';
+import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
+import { getPluginHooks } from '../plugin-hooks.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import { isPending } from '../utils/async/is-pending.js';
+import { wait } from '../utils/async/wait.js';
+import { isTypeScriptGoIssue } from '../typescript/type-script-go-runner.js';
 
 function tapDoneToAsyncGetIssues(
   compiler: rspack.Compiler,

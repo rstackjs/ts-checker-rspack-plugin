@@ -2,16 +2,16 @@ import * as path from 'node:path';
 
 import type * as ts from 'typescript';
 
-import type { FilesChange } from '../../../files-change';
-import type { FilesMatch } from '../../../files-match';
-import type { Issue, IssueDefaultSeverity } from '../../../issue';
-import { forwardSlash } from '../../../utils/path/forward-slash';
-import type { TypeScriptConfigOverwrite } from '../../type-script-config-overwrite';
+import type { FilesChange } from '../../../files-change.js';
+import type { FilesMatch } from '../../../files-match.js';
+import type { Issue, IssueDefaultSeverity } from '../../../issue/index.js';
+import { forwardSlash } from '../../../utils/path/forward-slash.js';
+import type { TypeScriptConfigOverwrite } from '../../type-script-config-overwrite.js';
 
-import { createIssuesFromDiagnostics } from './diagnostics';
-import { system } from './system';
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { createIssuesFromDiagnostics } from './diagnostics.js';
+import { system } from './system.js';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 let parsedConfig: ts.ParsedCommandLine | undefined;
 let parseConfigDiagnostics: ts.Diagnostic[] = [];

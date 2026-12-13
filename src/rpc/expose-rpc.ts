@@ -1,5 +1,5 @@
 import process from 'node:process';
-import type { RpcMessage } from './types';
+import type { RpcMessage } from './types.js';
 
 function isClosedIpcChannelError(error: unknown): boolean {
   if (typeof error === 'object' && error !== null && 'code' in error) {

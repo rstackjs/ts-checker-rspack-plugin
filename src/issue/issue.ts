@@ -1,7 +1,7 @@
-import type { IssueLocation } from './issue-location';
-import { compareIssueLocations } from './issue-location';
-import type { IssueSeverity } from './issue-severity';
-import { compareIssueSeverities, isIssueSeverity } from './issue-severity';
+import type { IssueLocation } from './issue-location.js';
+import { compareIssueLocations } from './issue-location.js';
+import type { IssueSeverity } from './issue-severity.js';
+import { compareIssueSeverities, isIssueSeverity } from './issue-severity.js';
 
 interface Issue {
   severity: IssueSeverity;

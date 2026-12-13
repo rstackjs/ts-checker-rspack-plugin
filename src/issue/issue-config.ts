@@ -1,10 +1,10 @@
 import type * as rspack from '@rspack/core';
 
-import { createIssuePredicateFromIssueMatch } from './issue-match';
-import type { IssuePredicateOption, IssueOptions } from './issue-options';
-import type { IssuePredicate } from './issue-predicate';
-import { composeIssuePredicates, createTrivialIssuePredicate } from './issue-predicate';
-import type { IssueDefaultSeverity } from './issue-severity';
+import { createIssuePredicateFromIssueMatch } from './issue-match.js';
+import type { IssuePredicateOption, IssueOptions } from './issue-options.js';
+import type { IssuePredicate } from './issue-predicate.js';
+import { composeIssuePredicates, createTrivialIssuePredicate } from './issue-predicate.js';
+import type { IssueDefaultSeverity } from './issue-severity.js';
 
 interface IssueConfig {
   predicate: IssuePredicate;

@@ -2,8 +2,8 @@ import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { TypeScriptWorkerConfig } from './type-script-worker-config';
-import { resolveTypeScriptGoBinPath } from './type-script-go-runner';
+import type { TypeScriptWorkerConfig } from './type-script-worker-config.js';
+import { resolveTypeScriptGoBinPath } from './type-script-go-runner.js';
 
 async function assertTypeScriptGoExecutable(config: TypeScriptWorkerConfig) {
   try {

@@ -1,8 +1,8 @@
 import type * as ts from 'typescript';
 
-import { getConfigFilePathFromCompilerOptions } from './config';
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { getConfigFilePathFromCompilerOptions } from './config.js';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 // these types are internal in TypeScript, so reproduce them here
 type TracingMode = 'project' | 'build' | 'server';
