@@ -12,7 +12,7 @@ define.lib({
           getDependenciesWorker: './src/typescript/worker/get-dependencies-worker.ts',
         },
       },
-      format: 'cjs',
+      format: 'esm',
       syntax: 'es2021',
       output: {
         distPath: 'lib',

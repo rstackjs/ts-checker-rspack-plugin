@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 
-export const requireModule = createRequire(__filename);
+export const requireModule = createRequire(import.meta.url);
 
 export function resolveModule(request: string, resolveRoot?: string): string {
   return resolveRoot
