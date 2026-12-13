@@ -1,4 +1,4 @@
-import pc from 'picocolors';
+import { styleText } from 'node:util';
 import type * as rspack from '@rspack/core';
 
 import { statsFormatter } from '../formatter/stats-formatter.js';
@@ -33,7 +33,7 @@ function tapDoneToAsyncGetIssues(
     try {
       if (await isPending(issuesPromise)) {
         hooks.waiting.call(stats.compilation);
-        config.logger.log(pc.cyan('[type-check] in progress...'));
+        config.logger.log(styleText('cyan', '[type-check] in progress...'));
       } else {
         // wait 10ms to log issues after Rspack stats
         await wait(10);
