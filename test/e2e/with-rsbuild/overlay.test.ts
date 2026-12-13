@@ -18,7 +18,6 @@ test('shows and clears asynchronous type errors in the browser overlay', async (
           plugins: [
             new TsCheckerRspackPlugin({
               async: true,
-              typescript: { tsgo: false },
             }),
           ],
         },

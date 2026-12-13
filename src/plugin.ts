@@ -53,7 +53,7 @@ class TsCheckerRspackPlugin {
 
     assertTypeScriptSupport(config.typescript);
 
-    if (config.typescript.tsgo) {
+    if (config.typescript.useNativeChecker) {
       tapAfterEnvironmentToPatchWatching(compiler, state);
       tapStartToRunTypeScriptGo(compiler, config, state);
       tapAfterCompileToAddDependencies(compiler, config, state);

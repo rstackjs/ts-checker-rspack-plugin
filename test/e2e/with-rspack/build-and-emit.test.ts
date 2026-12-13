@@ -15,7 +15,6 @@ test('writes declarations but leaves JavaScript emission to Rspack in write-dts 
   const plugin = new TsCheckerRspackPlugin({
     typescript: {
       mode: 'write-dts',
-      tsgo: false,
     },
   });
   const compiler = createCompiler(createRspackConfig(fixture.root, plugin, { mode: 'production' }));
@@ -97,7 +96,6 @@ test.each([
       typescript: {
         build: true,
         ...(mode ? { mode } : {}),
-        tsgo: false,
       },
     });
     const compiler = createCompiler(

@@ -39,7 +39,6 @@ test.each([{ async: false }, { async: true }])(
     const fixture = await createFixture('basic');
     const plugin = new TsCheckerRspackPlugin({
       async,
-      typescript: { tsgo: false },
     });
     const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
     const recorder = recordCompiler(compiler);
@@ -184,7 +183,6 @@ test.each([{ async: false }, { async: true }])(
 
     const plugin = new TsCheckerRspackPlugin({
       async,
-      typescript: { tsgo: false },
     });
     const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
     const recorder = recordCompiler(compiler);
@@ -232,7 +230,6 @@ test.each([{ async: false }, { async: true }])(
       async,
       typescript: {
         mode: 'write-dts',
-        tsgo: false,
       },
     });
     const compiler = createCompiler(createRspackConfig(fixture.root, plugin));
@@ -301,7 +298,6 @@ test('propagates SolutionBuilder diagnostics across referenced projects', async 
     typescript: {
       build: true,
       mode: 'write-dts',
-      tsgo: false,
     },
   });
   const compiler = createCompiler(

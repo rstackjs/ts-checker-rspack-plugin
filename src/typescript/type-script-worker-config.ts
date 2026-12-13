@@ -4,7 +4,6 @@ import type * as rspack from '@rspack/core';
 
 import type { TypeScriptConfigOverwrite } from './type-script-config-overwrite';
 import type { TypeScriptDiagnosticsOptions } from './type-script-diagnostics-options';
-import { TYPESCRIPT_GO_REQUIREMENT } from './type-script-go-constants';
 import { getTypeScriptGoVersion } from './type-script-go-package';
 import type { TypeScriptWorkerOptions } from './type-script-worker-options';
 
@@ -20,10 +19,10 @@ interface TypeScriptWorkerConfig {
   profile: boolean;
   resolveRoot?: string;
   typescriptPath: string;
-  tsgo?: boolean;
+  useNativeChecker: boolean;
 }
 
-type TypeScriptRuntimeConfig = Pick<TypeScriptWorkerConfig, 'typescriptPath' | 'tsgo'>;
+type TypeScriptRuntimeConfig = Pick<TypeScriptWorkerConfig, 'typescriptPath' | 'useNativeChecker'>;
 
 function resolveModule(request: string, resolveRoot?: string): string {
   return resolveRoot
@@ -33,32 +32,25 @@ function resolveModule(request: string, resolveRoot?: string): string {
 
 function resolveTypeScriptRuntimeConfig({
   typescriptPath,
-  tsgo,
   resolveRoot,
-}: Exclude<TypeScriptWorkerOptions, boolean>): TypeScriptRuntimeConfig {
-  if (tsgo !== false) {
-    let packageJsonPath = typescriptPath;
-    if (!packageJsonPath) {
-      try {
-        packageJsonPath = resolveModule('typescript/package.json', resolveRoot);
-      } catch {
-        // The JavaScript entry may still be resolvable.
-      }
-    }
-
-    if (packageJsonPath && getTypeScriptGoVersion(packageJsonPath)) {
-      return { typescriptPath: packageJsonPath, tsgo: true };
-    }
-
-    if (tsgo) {
-      const hint = typescriptPath
-        ? ' `typescript.typescriptPath` must be an absolute path to `typescript/package.json`.'
-        : '';
-      throw new Error(TYPESCRIPT_GO_REQUIREMENT + hint);
+}: TypeScriptWorkerOptions): TypeScriptRuntimeConfig {
+  let packageJsonPath = typescriptPath;
+  if (!packageJsonPath) {
+    try {
+      packageJsonPath = resolveModule('typescript/package.json', resolveRoot);
+    } catch {
+      // The JavaScript entry may still be resolvable.
     }
   }
 
-  return { typescriptPath: typescriptPath || resolveModule('typescript', resolveRoot) };
+  if (packageJsonPath && getTypeScriptGoVersion(packageJsonPath)) {
+    return { typescriptPath: packageJsonPath, useNativeChecker: true };
+  }
+
+  return {
+    typescriptPath: typescriptPath || resolveModule('typescript', resolveRoot),
+    useNativeChecker: false,
+  };
 }
 
 function createTypeScriptWorkerConfig(

@@ -243,7 +243,6 @@ test('should throw error and pipe diagnostics when using typescript-go', async (
           plugins: [
             new TsCheckerRspackPlugin({
               typescript: {
-                tsgo: true,
                 resolveRoot: typeScript7Root,
                 configFile: './tsconfig.tsgo.json',
               },
@@ -285,7 +284,6 @@ test('should respect issue exclude for typescript-go diagnostics', async () => {
                 exclude: [{ code: 'TS2345' }],
               },
               typescript: {
-                tsgo: true,
                 resolveRoot: typeScript7Root,
                 configFile: './tsconfig.tsgo.json',
               },
@@ -323,7 +321,6 @@ test('should rerun typescript-go on rebuild and update incremental build info', 
             new TsCheckerRspackPlugin({
               async: false,
               typescript: {
-                tsgo: true,
                 resolveRoot: typeScript7Root,
                 configFile: './tsconfig.tsgo.json',
               },

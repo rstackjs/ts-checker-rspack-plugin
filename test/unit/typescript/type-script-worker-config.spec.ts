@@ -26,6 +26,7 @@ describe('typescript/type-scripts-worker-config', () => {
     },
     profile: false,
     typescriptPath: require.resolve('typescript'),
+    useNativeChecker: false,
   };
   const tempDirs: string[] = [];
 
@@ -131,37 +132,23 @@ describe('typescript/type-scripts-worker-config', () => {
     expect(config).toEqual(expectedConfig);
   });
 
-  it('requires TypeScript 7 when tsgo is explicitly enabled', async () => {
-    const { createTypeScriptWorkerConfig } =
-      await import('src/typescript/type-script-worker-config');
-    const resolveRoot = createResolveRoot();
-    createTypeScriptPackage('6.0.3', resolveRoot);
-    expect(() => createTypeScriptWorkerConfig(compiler, { tsgo: true, resolveRoot })).toThrowError(
-      '`typescript.tsgo` requires `typescript` >= 7.0.0.',
-    );
-  });
+  it.each([
+    ['6.0.3', true, false],
+    ['7.0.2', false, true],
+  ] as const)(
+    'ignores the removed tsgo option with TypeScript %s',
+    async (version, tsgo, useNativeChecker) => {
+      const { createTypeScriptWorkerConfig } =
+        await import('src/typescript/type-script-worker-config');
+      const resolveRoot = createResolveRoot();
+      createTypeScriptPackage(version, resolveRoot);
+      const legacyOptions = { resolveRoot, tsgo };
 
-  it('rejects invalid custom paths when tsgo is explicitly enabled', async () => {
-    const { createTypeScriptWorkerConfig } =
-      await import('src/typescript/type-script-worker-config');
-    const resolveRoot = createResolveRoot();
-    createTypeScriptPackage('7.0.2', resolveRoot);
-    const otherPackage = createTypeScriptPackage('7.0.2');
-    fs.writeFileSync(otherPackage, JSON.stringify({ name: 'other', version: '7.0.2' }));
-    for (const typescriptPath of [
-      'typescript/package.json',
-      require.resolve('typescript'),
-      path.join(resolveRoot, 'missing', 'package.json'),
-      createTypeScriptPackage('6.0.3'),
-      otherPackage,
-    ]) {
-      expect(() =>
-        createTypeScriptWorkerConfig(compiler, { tsgo: true, resolveRoot, typescriptPath }),
-      ).toThrowError(
-        '`typescript.typescriptPath` must be an absolute path to `typescript/package.json`.',
+      expect(createTypeScriptWorkerConfig(compiler, legacyOptions).useNativeChecker).toBe(
+        useNativeChecker,
       );
-    }
-  });
+    },
+  );
 
   it('uses resolveRoot to resolve the default TypeScript package', async () => {
     const resolveRoot = createResolveRoot();
@@ -197,14 +184,8 @@ describe('typescript/type-scripts-worker-config', () => {
     ).toEqual({
       ...configuration,
       resolveRoot,
-      tsgo: true,
+      useNativeChecker: true,
       typescriptPath: packageJsonPath,
-    });
-    expect(createTypeScriptWorkerConfig(compiler, { resolveRoot, tsgo: false })).toEqual({
-      ...configuration,
-      resolveRoot,
-      tsgo: false,
-      typescriptPath: require.resolve('typescript', { paths: [resolveRoot] }),
     });
   });
 
@@ -223,12 +204,12 @@ describe('typescript/type-scripts-worker-config', () => {
     ).toEqual({
       ...configuration,
       resolveRoot,
-      tsgo: true,
+      useNativeChecker: true,
       typescriptPath: packageJsonPath,
     });
   });
 
-  it('infers tsgo when typescriptPath points to supported TypeScript package', async () => {
+  it('selects the native checker for a custom TypeScript 7 package', async () => {
     const packageJsonPath = createTypeScriptPackage('7.1.0');
     const { createTypeScriptWorkerConfig } =
       await import('src/typescript/type-script-worker-config');
@@ -239,42 +220,22 @@ describe('typescript/type-scripts-worker-config', () => {
       }),
     ).toEqual({
       ...configuration,
-      tsgo: true,
+      useNativeChecker: true,
       typescriptPath: packageJsonPath,
     });
   });
 
-  it('uses configured TypeScript package path when tsgo is explicitly enabled', async () => {
-    const packageJsonPath = createTypeScriptPackage('7.1.0');
+  it('uses a custom JavaScript entry even when resolveRoot contains TypeScript 7', async () => {
     const { createTypeScriptWorkerConfig } =
       await import('src/typescript/type-script-worker-config');
+    const resolveRoot = createResolveRoot();
+    createTypeScriptPackage('7.0.2', resolveRoot);
+    const typescriptPath = require.resolve('typescript');
 
-    expect(
-      createTypeScriptWorkerConfig(compiler, {
-        tsgo: true,
-        typescriptPath: packageJsonPath,
-      }),
-    ).toEqual({
+    expect(createTypeScriptWorkerConfig(compiler, { resolveRoot, typescriptPath })).toEqual({
       ...configuration,
-      tsgo: true,
-      typescriptPath: packageJsonPath,
-    });
-  });
-
-  it('does not infer tsgo from configured TypeScript package path when tsgo is disabled', async () => {
-    const packageJsonPath = createTypeScriptPackage('7.1.0');
-    const { createTypeScriptWorkerConfig } =
-      await import('src/typescript/type-script-worker-config');
-
-    expect(
-      createTypeScriptWorkerConfig(compiler, {
-        tsgo: false,
-        typescriptPath: packageJsonPath,
-      }),
-    ).toEqual({
-      ...configuration,
-      tsgo: false,
-      typescriptPath: packageJsonPath,
+      resolveRoot,
+      typescriptPath,
     });
   });
 });

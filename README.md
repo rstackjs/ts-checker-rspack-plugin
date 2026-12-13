@@ -86,13 +86,9 @@ Rspack's modules resolution**. It means that you have to setup `tsconfig.json` c
 
 ## TypeScript 7+ support
 
-[`typescript.tsgo`](#tsgo) uses the native checker included in TypeScript >= 7. It can reduce type-checking time on large projects.
-
-When the configured or default installed `typescript` package is major version 7 or higher, the plugin enables `typescript.tsgo` automatically and runs the native executable from that package.
+The plugin automatically uses the native checker included in TypeScript 7 and later. This can reduce type-checking time on large projects. TypeScript 5.8 and 6 use the JavaScript checker.
 
 The default package detection uses [`typescript.resolveRoot`](#resolveroot) when it is set.
-
-Setting `typescript.tsgo: true` requires TypeScript 7 or later. With TypeScript 5.8 or 6, leave `tsgo` unset to use the JavaScript checker.
 
 If the checker output cannot be parsed safely, the raw output is printed and the build fails when it exits with errors.
 
@@ -107,12 +103,12 @@ Supported options include:
 - [`async`](#async)
 - [`logger`](#logger)
 
-It also supports `tsconfig.json` compiler options used by `tsgo`,
+It also supports `tsconfig.json` compiler options used by the native checker,
 including `incremental` and `composite`.
 
 With TypeScript 7.1+, configuring `contentMappers` in `tsconfig.json` automatically enables `--runExternalCode`.
 
-Install TypeScript >= 7.0.0 to enable `tsgo` automatically:
+Install TypeScript >= 7.0.0 to use the native checker:
 
 ```sh
 # with npm
@@ -460,44 +456,20 @@ new TsCheckerRspackPlugin({
 
 ### typescriptPath
 
-Custom TypeScript path.
-
-- Without `tsgo`, point to the TypeScript package entry.
-- In `tsgo` mode, use an absolute path to the TypeScript 7+ `package.json`
+Custom TypeScript path. The plugin selects the checker based on the resolved TypeScript package.
 
 - **Type:** `string`
 - **Default:**
-  - `require.resolve('typescript/package.json')` for TypeScript 7+
-  - otherwise `require.resolve('typescript')`
+  - TypeScript 5.8 and 6 use the JavaScript entry, `require.resolve('typescript')`.
+  - TypeScript 7+ uses the absolute path to `package.json`, `require.resolve('typescript/package.json')`.
 - **Example:**
 
-Use the installed `typescript` package with the JavaScript checker:
+Use a specific TypeScript 7 installation:
 
 ```js
 new TsCheckerRspackPlugin({
   typescript: {
-    tsgo: false,
-    typescriptPath: require.resolve('typescript'),
-  },
-});
-```
-
-### tsgo
-
-Enables the native checker included in TypeScript 7 or later.
-
-When unset, the plugin enables it automatically when TypeScript 7+ is detected.
-
-- **Type:** `boolean`
-- **Default:** `true` when TypeScript 7+ is detected, otherwise `false`
-- **Example:**
-
-Force the native checker on:
-
-```js
-new TsCheckerRspackPlugin({
-  typescript: {
-    tsgo: true,
+    typescriptPath: require.resolve('typescript/package.json'),
   },
 });
 ```

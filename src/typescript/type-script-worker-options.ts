@@ -12,7 +12,6 @@ type TypeScriptWorkerOptions = {
   profile?: boolean;
   resolveRoot?: string;
   typescriptPath?: string;
-  tsgo?: boolean;
 };
 
 export type { TypeScriptWorkerOptions };
