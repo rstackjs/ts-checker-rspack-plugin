@@ -1,13 +1,13 @@
 import type * as ts from 'typescript';
 
-import { getConfigFilePathFromBuilderProgram, getParsedConfig } from '../config';
-import { getDependencies } from '../dependencies';
-import { updateDiagnostics, getDiagnosticsOfProgram } from '../diagnostics';
-import { emitDtsIfNeeded } from '../emit';
-import { createWatchCompilerHost } from '../host/watch-compiler-host';
-import { startTracingIfNeeded, stopTracingIfNeeded } from '../tracing';
-import { emitTsBuildInfoIfNeeded } from '../tsbuildinfo';
-import { typescript } from '../typescript';
+import { getConfigFilePathFromBuilderProgram, getParsedConfig } from '../config.js';
+import { getDependencies } from '../dependencies.js';
+import { updateDiagnostics, getDiagnosticsOfProgram } from '../diagnostics.js';
+import { emitDtsIfNeeded } from '../emit.js';
+import { createWatchCompilerHost } from '../host/watch-compiler-host.js';
+import { startTracingIfNeeded, stopTracingIfNeeded } from '../tracing.js';
+import { emitTsBuildInfoIfNeeded } from '../tsbuildinfo.js';
+import { typescript } from '../typescript.js';
 
 let watchCompilerHost:
   ts.WatchCompilerHostOfFilesAndCompilerOptions<ts.SemanticDiagnosticsBuilderProgram> | undefined;

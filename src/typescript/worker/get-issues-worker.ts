@@ -1,34 +1,34 @@
-import type { FilesChange } from '../../files-change';
-import type { FilesMatch } from '../../files-match';
-import type { Issue, IssueDefaultSeverity } from '../../issue';
-import { exposeRpc } from '../../rpc';
+import type { FilesChange } from '../../files-change.js';
+import type { FilesMatch } from '../../files-match.js';
+import type { Issue, IssueDefaultSeverity } from '../../issue/index.js';
+import { exposeRpc } from '../../rpc/index.js';
 
-import { invalidateArtifacts, registerArtifacts } from './lib/artifacts';
+import { invalidateArtifacts, registerArtifacts } from './lib/artifacts.js';
 import {
   didConfigFileChanged,
   didDependenciesProbablyChanged,
   didRootFilesChanged,
   getParseConfigIssues,
   invalidateConfig,
-} from './lib/config';
-import { getDependencies, invalidateDependencies } from './lib/dependencies';
-import { getIssues, invalidateDiagnostics } from './lib/diagnostics';
+} from './lib/config.js';
+import { getDependencies, invalidateDependencies } from './lib/dependencies.js';
+import { getIssues, invalidateDiagnostics } from './lib/diagnostics.js';
 import {
   disablePerformanceIfNeeded,
   enablePerformanceIfNeeded,
   printPerformanceMeasuresIfNeeded,
-} from './lib/performance';
-import { invalidateProgram, useProgram } from './lib/program/program';
-import { invalidateSolutionBuilder, useSolutionBuilder } from './lib/program/solution-builder';
+} from './lib/performance.js';
+import { invalidateProgram, useProgram } from './lib/program/program.js';
+import { invalidateSolutionBuilder, useSolutionBuilder } from './lib/program/solution-builder.js';
 import {
   invalidateWatchProgram,
   invalidateWatchProgramRootFileNames,
   useWatchProgram,
-} from './lib/program/watch-program';
-import { system } from './lib/system';
-import { dumpTracingLegendIfNeeded } from './lib/tracing';
-import { invalidateTsBuildInfo } from './lib/tsbuildinfo';
-import { config } from './lib/worker-config';
+} from './lib/program/watch-program.js';
+import { system } from './lib/system.js';
+import { dumpTracingLegendIfNeeded } from './lib/tracing.js';
+import { invalidateTsBuildInfo } from './lib/tsbuildinfo.js';
+import { config } from './lib/worker-config.js';
 
 interface GetIssuesWorkerResult {
   issues: Issue[];

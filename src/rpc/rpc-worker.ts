@@ -2,8 +2,8 @@ import * as child_process from 'node:child_process';
 import type { ChildProcess, ForkOptions } from 'node:child_process';
 import * as process from 'node:process';
 
-import type { RpcMethod, RpcRemoteMethod } from './types';
-import { wrapRpc } from './wrap-rpc';
+import type { RpcMethod, RpcRemoteMethod } from './types.js';
+import { wrapRpc } from './wrap-rpc.js';
 
 const WORKER_DATA_ENV_KEY = 'WORKER_DATA';
 

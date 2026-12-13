@@ -3,11 +3,11 @@ import path from 'node:path';
 
 import pc from 'picocolors';
 
-import { formatIssueLocation } from '../issue';
-import { forwardSlash } from '../utils/path/forward-slash';
-import { relativeToContext } from '../utils/path/relative-to-context';
+import { formatIssueLocation } from '../issue/index.js';
+import { forwardSlash } from '../utils/path/forward-slash.js';
+import { relativeToContext } from '../utils/path/relative-to-context.js';
 
-import type { Formatter, FormatterPathType } from './formatter';
+import type { Formatter, FormatterPathType } from './formatter.js';
 
 function createRspackFormatter(formatter: Formatter, pathType: FormatterPathType): Formatter {
   // mimics Rspack error formatter

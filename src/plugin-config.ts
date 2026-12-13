@@ -1,14 +1,14 @@
 import type * as rspack from '@rspack/core';
 
-import type { FormatterConfig } from './formatter';
-import { createFormatterConfig } from './formatter';
-import { getInfrastructureLogger } from './infrastructure-logger';
-import type { IssueConfig } from './issue/issue-config';
-import { createIssueConfig } from './issue/issue-config';
-import type { Logger } from './logger';
-import type { TsCheckerRspackPluginOptions } from './plugin-options';
-import type { TypeScriptWorkerConfig } from './typescript/type-script-worker-config';
-import { createTypeScriptWorkerConfig } from './typescript/type-script-worker-config';
+import type { FormatterConfig } from './formatter/index.js';
+import { createFormatterConfig } from './formatter/index.js';
+import { getInfrastructureLogger } from './infrastructure-logger.js';
+import type { IssueConfig } from './issue/issue-config.js';
+import { createIssueConfig } from './issue/issue-config.js';
+import type { Logger } from './logger.js';
+import type { TsCheckerRspackPluginOptions } from './plugin-options.js';
+import type { TypeScriptWorkerConfig } from './typescript/type-script-worker-config.js';
+import { createTypeScriptWorkerConfig } from './typescript/type-script-worker-config.js';
 
 interface TsCheckerRspackPluginConfig {
   async: boolean;

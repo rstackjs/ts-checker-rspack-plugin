@@ -2,11 +2,11 @@ import * as path from 'node:path';
 
 import type * as ts from 'typescript';
 
-import type { FilesMatch } from '../../../files-match';
+import type { FilesMatch } from '../../../files-match.js';
 
-import { getParsedConfig, parseConfig } from './config';
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { getParsedConfig, parseConfig } from './config.js';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 let dependencies: FilesMatch | undefined;
 

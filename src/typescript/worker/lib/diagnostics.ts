@@ -2,11 +2,11 @@ import * as os from 'node:os';
 
 import type * as ts from 'typescript';
 
-import type { Issue, IssueDefaultSeverity, IssueLocation } from '../../../issue';
-import { deduplicateAndSortIssues } from '../../../issue';
+import type { Issue, IssueDefaultSeverity, IssueLocation } from '../../../issue/index.js';
+import { deduplicateAndSortIssues } from '../../../issue/index.js';
 
-import { typescript } from './typescript';
-import { config } from './worker-config';
+import { typescript } from './typescript.js';
+import { config } from './worker-config.js';
 
 const diagnosticsPerConfigFile = new Map<string, ts.Diagnostic[]>();
 

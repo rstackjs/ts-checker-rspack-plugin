@@ -1,11 +1,11 @@
 import path from 'node:path';
 import { minimatch } from 'minimatch';
 
-import { forwardSlash } from '../utils/path/forward-slash';
+import { forwardSlash } from '../utils/path/forward-slash.js';
 
-import type { IssuePredicate } from './issue-predicate';
+import type { IssuePredicate } from './issue-predicate.js';
 
-import type { Issue } from './index';
+import type { Issue } from './index.js';
 
 type IssueMatch = Partial<Pick<Issue, 'severity' | 'code' | 'file'>>;
 

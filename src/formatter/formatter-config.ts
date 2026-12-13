@@ -1,7 +1,7 @@
-import { createBasicFormatter } from './basic-formatter';
-import { createCodeFrameFormatter } from './code-frame-formatter';
-import type { Formatter, FormatterPathType } from './formatter';
-import type { CodeframeFormatterOptions, FormatterOptions } from './formatter-options';
+import { createBasicFormatter } from './basic-formatter.js';
+import { createCodeFrameFormatter } from './code-frame-formatter.js';
+import type { Formatter, FormatterPathType } from './formatter.js';
+import type { CodeframeFormatterOptions, FormatterOptions } from './formatter-options.js';
 
 type FormatterConfig = {
   format: Formatter;

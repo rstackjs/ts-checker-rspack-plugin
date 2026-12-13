@@ -1,5 +1,5 @@
-import type { IssuePosition } from './issue-position';
-import { compareIssuePositions } from './issue-position';
+import type { IssuePosition } from './issue-position.js';
+import { compareIssuePositions } from './issue-position.js';
 
 interface IssueLocation {
   start: IssuePosition;

@@ -1,6 +1,6 @@
-import type { FileSystem } from './file-system';
-import { memFileSystem } from './mem-file-system';
-import { realFileSystem } from './real-file-system';
+import type { FileSystem } from './file-system.js';
+import { memFileSystem } from './mem-file-system.js';
+import { realFileSystem } from './real-file-system.js';
 
 /**
  * It's an implementation of FileSystem interface which reads from the real file system, but write to the in-memory file system.

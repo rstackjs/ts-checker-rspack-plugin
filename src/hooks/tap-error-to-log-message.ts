@@ -1,10 +1,10 @@
 import pc from 'picocolors';
 import type * as rspack from '@rspack/core';
 
-import type { TsCheckerRspackPluginConfig } from '../plugin-config';
-import { getPluginHooks } from '../plugin-hooks';
-import { RpcExitError } from '../rpc';
-import { AbortError } from '../utils/async/abort-error';
+import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
+import { getPluginHooks } from '../plugin-hooks.js';
+import { RpcExitError } from '../rpc/index.js';
+import { AbortError } from '../utils/async/abort-error.js';
 
 function tapErrorToLogMessage(compiler: rspack.Compiler, config: TsCheckerRspackPluginConfig) {
   const hooks = getPluginHooks(compiler);

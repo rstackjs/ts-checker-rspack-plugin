@@ -1,8 +1,8 @@
 import type * as rspack from '@rspack/core';
 
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import type { RpcWorker } from '../rpc';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import type { RpcWorker } from '../rpc/index.js';
 
 function tapStopToTerminateWorkers(
   compiler: rspack.Compiler,

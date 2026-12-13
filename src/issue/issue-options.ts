@@ -1,6 +1,6 @@
-import type { IssueMatch } from './issue-match';
-import type { IssuePredicate } from './issue-predicate';
-import type { IssueDefaultSeverity } from './issue-severity';
+import type { IssueMatch } from './issue-match.js';
+import type { IssuePredicate } from './issue-predicate.js';
+import type { IssueDefaultSeverity } from './issue-severity.js';
 
 type IssuePredicateOption = IssuePredicate | IssueMatch | (IssuePredicate | IssueMatch)[];
 

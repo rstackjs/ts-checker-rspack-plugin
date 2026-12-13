@@ -1,7 +1,7 @@
 import pc from 'picocolors';
 import type { Stats } from '@rspack/core';
 
-import type { Issue } from '../issue';
+import type { Issue } from '../issue/index.js';
 
 // mimics Rspack's stats summary formatter
 export function statsFormatter(issues: Issue[], stats: Stats): string {

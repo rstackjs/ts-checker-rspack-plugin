@@ -1,4 +1,4 @@
-import type { Issue } from '../issue';
+import type { Issue } from '../issue/index.js';
 
 type Formatter = (issue: Issue) => string;
 type FormatterPathType = 'relative' | 'absolute';

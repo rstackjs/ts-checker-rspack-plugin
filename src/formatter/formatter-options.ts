@@ -1,5 +1,5 @@
-import type { Formatter, FormatterPathType } from './formatter';
-import type { BabelCodeFrameOptions } from './types/babel__code-frame';
+import type { Formatter, FormatterPathType } from './formatter.js';
+import type { BabelCodeFrameOptions } from './types/babel__code-frame.js';
 
 type FormatterType = 'basic' | 'codeframe';
 

@@ -1,10 +1,10 @@
 import path from 'node:path';
-import type { FormatterPathType } from '../formatter';
-import { forwardSlash } from '../utils/path/forward-slash';
-import { relativeToContext } from '../utils/path/relative-to-context';
+import type { FormatterPathType } from '../formatter/index.js';
+import { forwardSlash } from '../utils/path/forward-slash.js';
+import { relativeToContext } from '../utils/path/relative-to-context.js';
 
-import type { Issue } from './issue';
-import { formatIssueLocation } from './issue-location';
+import type { Issue } from './issue.js';
+import { formatIssueLocation } from './issue-location.js';
 
 class IssueRspackError extends Error {
   readonly hideStack = true;

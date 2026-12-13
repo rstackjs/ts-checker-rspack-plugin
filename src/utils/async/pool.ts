@@ -1,4 +1,4 @@
-import { AbortError } from './abort-error';
+import { AbortError } from './abort-error.js';
 
 type Task<T> = (signal?: AbortSignal) => Promise<T>;
 

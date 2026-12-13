@@ -1,12 +1,12 @@
 import type * as rspack from '@rspack/core';
 
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { Issue } from '../issue';
-import { IssueRspackError } from '../issue/issue-rspack-error';
-import type { TsCheckerRspackPluginConfig } from '../plugin-config';
-import { getPluginHooks } from '../plugin-hooks';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
-import { isTypeScriptGoIssue } from '../typescript/type-script-go-runner';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { Issue } from '../issue/index.js';
+import { IssueRspackError } from '../issue/issue-rspack-error.js';
+import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
+import { getPluginHooks } from '../plugin-hooks.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
+import { isTypeScriptGoIssue } from '../typescript/type-script-go-runner.js';
 
 function tapAfterCompileToGetIssues(
   compiler: rspack.Compiler,

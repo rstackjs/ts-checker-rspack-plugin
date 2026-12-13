@@ -1,6 +1,6 @@
-import type { FilesChange } from './files-change';
-import type { FilesMatch } from './files-match';
-import type { Issue } from './issue';
+import type { FilesChange } from './files-change.js';
+import type { FilesMatch } from './files-match.js';
+import type { Issue } from './issue/index.js';
 
 interface TsCheckerRspackPluginState {
   issuesPromise: Promise<Issue[] | undefined>;

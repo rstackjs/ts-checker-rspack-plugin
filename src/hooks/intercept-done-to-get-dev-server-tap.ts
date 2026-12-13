@@ -1,8 +1,8 @@
 import type * as rspack from '@rspack/core';
 
-import { getInfrastructureLogger } from '../infrastructure-logger';
-import type { TsCheckerRspackPluginConfig } from '../plugin-config';
-import type { TsCheckerRspackPluginState } from '../plugin-state';
+import { getInfrastructureLogger } from '../infrastructure-logger.js';
+import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
+import type { TsCheckerRspackPluginState } from '../plugin-state.js';
 
 function interceptDoneToGetDevServerTap(
   compiler: rspack.Compiler,
