@@ -1,7 +1,7 @@
 import type * as rspack from '@rspack/core';
 
 import type { FilesChange } from '../files-change.js';
-import { aggregateFilesChanges, consumeFilesChange } from '../files-change.js';
+import { consumeFilesChange } from '../files-change.js';
 import { isContentMapperFile, type FilesMatch } from '../files-match.js';
 import { getInfrastructureLogger } from '../infrastructure-logger.js';
 import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
@@ -21,6 +21,7 @@ import {
 
 import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap.js';
 import { reportCheckerError } from './report-checker-error.js';
+import { runStartHook } from './run-start-hook.js';
 import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues.js';
 import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues.js';
 
@@ -109,7 +110,7 @@ function tapStartToRunTypeScriptGo(
     }
   });
 
-  compiler.hooks.compilation.tap('TsCheckerRspackPlugin', async (compilation) => {
+  compiler.hooks.compilation.tap('TsCheckerRspackPlugin', (compilation) => {
     if (compilation.compiler !== compiler) {
       // run only for the compiler that the plugin was registered for
       return;
@@ -172,7 +173,7 @@ function tapStartToRunTypeScriptGo(
       });
     });
 
-    let filesChange: FilesChange = state.watching ? consumeFilesChange(compiler) : {};
+    const filesChange: FilesChange = state.watching ? consumeFilesChange(compiler) : {};
     const changedFiles = [...(filesChange.changedFiles || []), ...(compiler.modifiedFiles || [])];
     const dependencyPaths = new Set(
       state.lastDependencies?.files.map((file) => toComparisonPath(file)),
@@ -223,16 +224,16 @@ function tapStartToRunTypeScriptGo(
     }
 
     const cacheGeneration = ++dependenciesCacheGeneration;
-    const startPromise = hooks.start.promise(filesChange, compilation);
-    const currentDependenciesPromise = startPromise.then((nextFilesChange) => {
-      if (cacheGeneration !== dependenciesCacheGeneration) {
+    const startPromise = runStartHook(compilation, config, state, filesChange);
+    const currentDependenciesPromise = startPromise.then((changes) => {
+      if (!changes || cacheGeneration !== dependenciesCacheGeneration) {
         return undefined;
       }
 
       if (
         state.watching &&
         dependenciesPromise &&
-        !shouldRefreshTypeScriptGoDependencies(state.lastDependencies, nextFilesChange)
+        !shouldRefreshTypeScriptGoDependencies(state.lastDependencies, changes.filesChange)
       ) {
         debug(`Reusing cached tsgo dependencies, iteration ${iteration}.`);
         return dependenciesPromise;
@@ -252,28 +253,15 @@ function tapStartToRunTypeScriptGo(
     });
     state.dependenciesPromise = currentDependenciesPromise;
 
-    filesChange = await startPromise;
-    let aggregatedFilesChange = filesChange;
-    if (state.aggregatedFilesChange) {
-      aggregatedFilesChange = aggregateFilesChanges([aggregatedFilesChange, filesChange]);
-      debug(
-        [
-          `Aggregating with previous files change, iteration ${iteration}.`,
-          `  Changed files: ${JSON.stringify(aggregatedFilesChange.changedFiles)}`,
-          `  Deleted files: ${JSON.stringify(aggregatedFilesChange.deletedFiles)}`,
-        ].join('\n'),
-      );
-    }
-    state.aggregatedFilesChange = aggregatedFilesChange;
-
-    canReuseIssues = true;
     state.issuesPromise = (state.issuesPromise || Promise.resolve())
       .catch(() => undefined)
-      .then(() => {
-        if (iteration !== state.iteration) {
+      .then(async () => {
+        const changes = await startPromise;
+        if (!changes || iteration !== state.iteration) {
           return undefined;
         }
 
+        canReuseIssues = true;
         const abortController = new AbortController();
         state.abortController = abortController;
         debug(`Submitting tsgo to the pool, iteration ${iteration}.`);
@@ -292,7 +280,7 @@ function tapStartToRunTypeScriptGo(
               );
               // Superseded reference builds finish emitting, but their issues are stale.
               if (iteration !== state.iteration) return undefined;
-              if (state.aggregatedFilesChange === aggregatedFilesChange) {
+              if (state.aggregatedFilesChange === changes.aggregatedFilesChange) {
                 state.aggregatedFilesChange = undefined;
               }
               if (state.abortController === abortController) {

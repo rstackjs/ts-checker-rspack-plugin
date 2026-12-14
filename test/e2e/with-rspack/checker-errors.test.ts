@@ -17,6 +17,33 @@ import {
 const require = createRequire(import.meta.url);
 
 test.each(['JavaScript', 'native'])(
+  'reports a rejected start hook once with the %s checker',
+  async (checker) => {
+    const fixture = await createFixture('basic');
+    const plugin = new TsCheckerRspackPlugin({
+      typescript: checker === 'native' ? { resolveRoot: typeScript7Root } : {},
+    });
+    const compiler = createCompiler(
+      createRspackConfig(fixture.root, plugin, { mode: 'production' }),
+    );
+    const recorder = recordCompiler(compiler);
+    const error = new Error('Failed to start checker');
+    TsCheckerRspackPlugin.getCompilerHooks(compiler).start.tapPromise('test', async () => {
+      throw error;
+    });
+
+    try {
+      const stats = await runCompiler(compiler);
+      expect(recorder.workerErrors).toEqual([error]);
+      expect(getStatsMessages(stats).errors).toEqual([expect.stringContaining(error.message)]);
+    } finally {
+      await closeCompiler(compiler);
+      await fixture.cleanup();
+    }
+  },
+);
+
+test.each(['JavaScript', 'native'])(
   'fails the build when the %s checker fails',
   async (checker) => {
     const fixture = await createFixture('basic');
