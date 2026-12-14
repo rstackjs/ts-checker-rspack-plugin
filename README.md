@@ -113,7 +113,7 @@ pnpm add -D typescript@latest
 Limitations:
 
 - [`issue.include`](#include), [`issue.exclude`](#exclude), and [`issue.defaultSeverity`](#defaultseverity) only apply to diagnostics whose checker output can be matched by `file`, `line`, `column`, `code`, and `message`.
-- [`typescript.configOverwrite`](#configoverwrite), [`typescript.diagnosticOptions`](#diagnosticoptions), and [`typescript.profile`](#profile) are not supported.
+- [`typescript.configOverwrite`](#configoverwrite), [`typescript.diagnosticOptions`](#diagnosticoptions), [`typescript.memoryLimit`](#memorylimit), and [`typescript.profile`](#profile) are not supported.
 - TypeScript API-based formatting or filesystem output rewrites are not supported.
 - For `typescript.mode`, `write-dts` is unsupported. In build mode, `readonly` / `write-tsbuildinfo` require an up-to-date project graph built beforehand. Use `write-references` to build unbuilt references; this writes compiler outputs to disk, and the plugin does not clean them.
 - This integration may change when TypeScript provides a stable JavaScript API for the native checker.
@@ -253,7 +253,7 @@ Options for the TypeScript checker (`typescript` option object).
 
 ### memoryLimit
 
-Memory limit for the checker worker process in MB.
+Memory limit for the JavaScript checker worker in MB. Only applies to TypeScript < 7.0.
 
 If the process exits with an allocation error, try to increase this number.
 
@@ -317,19 +317,18 @@ new TsCheckerRspackPlugin({
 
 ### context
 
-Base path used when parsing files, include, exclude and references from the TypeScript config.
-
-Useful if you want to keep your `tsconfig.json` in an external package.
+- **TypeScript < 7.0** uses `context` as the base directory for resolving `files`, `include`, `exclude`, and `references` in the TypeScript config.
+- **TypeScript 7+** uses `context` as the native checker's working directory. Paths in `tsconfig.json` are still relative to the config file that declares them.
 
 Keep in mind that **not** having a `tsconfig.json` in your project root can cause different behavior between `ts-checker-rspack-plugin` and `tsc`.
 
 When using editors like `VS Code` it is advised to add a `tsconfig.json` file to the root of the project and extend the config file referenced in option `configFile`.
 
 - **Type:** `string`
-- **Default:** `dirname(configuration.configFile)`
+- **Default:** The directory containing the TypeScript config file.
 - **Example:**
 
-Resolve config file entries from the current package root:
+This example uses the directory containing the Rspack config as the checker context.
 
 ```js
 new TsCheckerRspackPlugin({
@@ -360,12 +359,12 @@ new TsCheckerRspackPlugin({
 
 ### mode
 
-Controls which TypeScript output artifacts the plugin is allowed to write to disk：
+Controls which TypeScript outputs the checker writes to disk.
 
-- `readonly` if you don't want to write anything on the disk
-- `write-dts` to write only `.d.ts` files
-- `write-tsbuildinfo` to write only `.tsbuildinfo` files
-- `write-references` to write both `.js` and `.d.ts` files of project references
+- `readonly` prevents the JavaScript checker from writing files. TypeScript 7+ uses `--noEmit`, which may still write `.tsbuildinfo` files when incremental compilation is enabled.
+- `write-dts` writes declaration files and is only supported with TypeScript < 7.0.
+- `write-tsbuildinfo` writes only `.tsbuildinfo` files.
+- `write-references` writes project reference outputs, including `.js` and `.d.ts` files.
 
 `write-tsbuildinfo` and `write-references` require `build: true`.
 
@@ -646,9 +645,7 @@ For example, properly configuring the `include` and `exclude` scopes in `tsconfi
 
 ## Enabling incremental mode
 
-TypeScript's "incremental" mode speeds up initial cold-start typechecks keeping an on-disk cache.
-
-It does not speed up subsequent subsequent re-typechecking during the runtime of the dev server.
+TypeScript can reuse build information from a `.tsbuildinfo` file to speed up subsequent checks.
 
 To enable incremental mode, set `"compilerOptions.incremental": true` in your `tsconfig.json`:
 
@@ -660,9 +657,10 @@ To enable incremental mode, set `"compilerOptions.incremental": true` in your `t
 }
 ```
 
-In the past we also recommended to combine incremental mode with specifying `build: true` in `TsCheckerRspackPlugin` settings to enable TypeScript's ["Build" mode](https://www.typescriptlang.org/docs/handbook/project-references.html#build-mode-for-typescript) designed to handle [Project References](https://www.typescriptlang.org/docs/handbook/project-references.html#build-mode-for-typescript).
+- **TypeScript < 7.0** reuses the in-memory watch program during development by default. In [`readonly` mode](#mode), the JavaScript checker does not write a `.tsbuildinfo` file.
+- **TypeScript 7+** starts a new native process for each check. It can reuse the on-disk cache even in [`readonly` mode](#mode).
 
-However, "Build" mode causes significant slowdowns for re-typechecks when the dev server is already running, as it switches from TypeScript's in-memory "Watch" mode to "Build" mode. If you need "Build" mode, it can be configured as:
+You can enable [build mode](https://www.typescriptlang.org/docs/handbook/project-references.html#build-mode-for-typescript) for projects that use project references. With TypeScript < 7.0, this replaces the in-memory watch program and can slow down rechecks. With TypeScript 7+, use [`mode: 'write-references'`](#mode) if the referenced projects have not been built yet.
 
 ```js
 new TsCheckerRspackPlugin({
