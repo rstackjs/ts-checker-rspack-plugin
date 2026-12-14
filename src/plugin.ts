@@ -39,7 +39,7 @@ class TsCheckerRspackPlugin {
     this.options = options;
   }
 
-  public static getCompilerHooks(compiler: rspack.Compiler) {
+  public static getCompilerHooks(compiler: rspack.Compiler | rspack.MultiCompiler) {
     return getPluginHooks(compiler);
   }
 

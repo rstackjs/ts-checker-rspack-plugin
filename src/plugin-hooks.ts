@@ -30,10 +30,10 @@ function forwardPluginHooks(
   source: TsCheckerRspackPluginHooks,
   target: TsCheckerRspackPluginHooks,
 ) {
-  source.start.tapPromise('TsCheckerRspackPlugin', target.start.promise);
-  source.waiting.tap('TsCheckerRspackPlugin', target.waiting.call);
-  source.error.tap('TsCheckerRspackPlugin', target.error.call);
-  source.issues.tap('TsCheckerRspackPlugin', target.issues.call);
+  source.start.tapPromise('TsCheckerRspackPlugin', (...args) => target.start.promise(...args));
+  source.waiting.tap('TsCheckerRspackPlugin', (...args) => target.waiting.call(...args));
+  source.error.tap('TsCheckerRspackPlugin', (...args) => target.error.call(...args));
+  source.issues.tap('TsCheckerRspackPlugin', (...args) => target.issues.call(...args));
 }
 
 function getPluginHooks(compiler: rspack.Compiler | rspack.MultiCompiler) {
