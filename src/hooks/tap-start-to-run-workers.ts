@@ -12,6 +12,7 @@ import type { GetDependenciesWorker } from '../typescript/worker/get-dependencie
 import type { GetIssuesWorker } from '../typescript/worker/get-issues-worker.js';
 
 import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap.js';
+import { reportCheckerError } from './report-checker-error.js';
 import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues.js';
 import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues.js';
 
@@ -132,7 +133,7 @@ function tapStartToRunWorkers(
             }
             return result;
           } catch (error) {
-            hooks.error.call(error, compilation);
+            reportCheckerError(error, compilation, config, state);
             return undefined;
           } finally {
             debug(`The getIssuesWorker finished its job, iteration ${iteration}.`);
@@ -156,7 +157,7 @@ function tapStartToRunWorkers(
         debug(`Running the getDependenciesWorker, iteration ${iteration}.`);
         return await getDependenciesWorker(filesChange);
       } catch (error) {
-        hooks.error.call(error, compilation);
+        reportCheckerError(error, compilation, config, state);
         return undefined;
       } finally {
         debug(`The getDependenciesWorker finished its job, iteration ${iteration}.`);

@@ -56,6 +56,7 @@ function setup() {
     updateFilesChange(compiler, { changedFiles, deletedFiles });
     const compilation = {
       compiler,
+      errors: [],
       hooks: {
         statsFactory: new SyncHook(['stats']),
         statsPrinter: new SyncHook(['stats']),
@@ -63,6 +64,7 @@ function setup() {
     } as unknown as Compilation;
     compiler.hooks.compilation.call(compilation, {} as never);
     await new Promise<void>((resolve) => setImmediate(resolve));
+    return compilation;
   };
   return { compiler, state, compile };
 }
@@ -175,11 +177,15 @@ it('continues calling custom start hooks', async () => {
 
 it('retries after the native checker fails', async () => {
   const { compile, state } = setup();
-  rs.mocked(runTypeScriptGo).mockRejectedValueOnce(new Error('Cannot spawn checker'));
-  await compile();
+  const error = new Error('Cannot spawn checker');
+  rs.mocked(runTypeScriptGo).mockRejectedValueOnce(error);
+  const first = await compile();
   await expect(state.issuesPromise).resolves.toBeUndefined();
-  await compile(['/src/style.scss']);
+  expect(first.errors).toEqual([error]);
+
+  const next = await compile(['/src/style.scss']);
   await expect(state.issuesPromise).resolves.toEqual([issue]);
+  expect(next.errors).toEqual([]);
   expect(runTypeScriptGo).toHaveBeenCalledTimes(2);
 });
 

@@ -13,6 +13,8 @@ import { isPending } from '../utils/async/is-pending.js';
 import { wait } from '../utils/async/wait.js';
 import { isTypeScriptGoIssue } from '../typescript/type-script-go-runner.js';
 
+import { reportCheckerError } from './report-checker-error.js';
+
 function tapDoneToAsyncGetIssues(
   compiler: rspack.Compiler,
   config: TsCheckerRspackPluginConfig,
@@ -41,7 +43,7 @@ function tapDoneToAsyncGetIssues(
 
       issues = await issuesPromise;
     } catch (error) {
-      hooks.error.call(error, stats.compilation);
+      reportCheckerError(error, stats.compilation, config, state);
       return;
     }
 
