@@ -15,7 +15,13 @@ function createCodeFrameFormatter(options?: BabelCodeFrameOptions): Formatter {
 
     let frame = '';
     if (source && issue.location) {
-      frame = codeFrameColumns(source, issue.location, {
+      const { start, end } = issue.location;
+      // Babel 8 uses zero-based columns, while issue columns are one-based.
+      const location = {
+        start: { line: start.line, column: start.column - 1 },
+        end: end && { line: end.line, column: end.column - 1 },
+      };
+      frame = codeFrameColumns(source, location, {
         highlightCode: true,
         ...(options || {}),
       })

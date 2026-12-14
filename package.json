@@ -54,10 +54,9 @@
     "memfs": "^4.80.1"
   },
   "devDependencies": {
-    "@babel/code-frame": "^7.29.7",
+    "@babel/code-frame": "^8.1.5",
     "@rspack/core": "^2.3.3",
     "@rstackjs/test-utils": "^1.0.0",
-    "@types/babel__code-frame": "^7.27.0",
     "@types/is-glob": "^4.0.4",
     "@types/node": "^24.19.2",
     "cross-env": "^10.1.0",

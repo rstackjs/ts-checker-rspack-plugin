@@ -1,5 +1,7 @@
 interface IssuePosition {
+  /** 1-based line number. */
   line: number;
+  /** 1-based column number. */
   column: number;
 }
 
