@@ -9,7 +9,6 @@ import { typeScript7PackageJsonPath } from '../../typescript-7';
 describe('typescript/type-script-go-runner', () => {
   const projectContext = path.resolve('project');
   const config: TypeScriptWorkerConfig = {
-    enabled: true,
     memoryLimit: 8192,
     configFile: path.join(projectContext, 'tsconfig.json'),
     configOverwrite: {},

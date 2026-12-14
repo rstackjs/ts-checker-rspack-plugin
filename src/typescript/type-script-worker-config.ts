@@ -9,7 +9,6 @@ import { getTypeScriptGoVersion } from './type-script-go-package.js';
 import type { TypeScriptWorkerOptions } from './type-script-worker-options.js';
 
 interface TypeScriptWorkerConfig {
-  enabled: boolean;
   memoryLimit: number;
   configFile: string;
   configOverwrite: TypeScriptConfigOverwrite;
@@ -50,10 +49,9 @@ function resolveTypeScriptRuntimeConfig({
 
 function createTypeScriptWorkerConfig(
   compiler: rspack.Compiler,
-  options: TypeScriptWorkerOptions | undefined,
+  options: TypeScriptWorkerOptions = {},
 ): TypeScriptWorkerConfig {
-  let configFile =
-    typeof options === 'object' ? options.configFile || 'tsconfig.json' : 'tsconfig.json';
+  let configFile = options.configFile || 'tsconfig.json';
 
   // ensure that `configFile` is an absolute normalized path
   configFile = path.normalize(
@@ -62,24 +60,21 @@ function createTypeScriptWorkerConfig(
       : path.resolve(compiler.options.context || process.cwd(), configFile),
   );
 
-  const optionsAsObject: Exclude<TypeScriptWorkerOptions, boolean> =
-    typeof options === 'object' ? options : {};
-  const resolveRoot = optionsAsObject.resolveRoot
-    ? path.isAbsolute(optionsAsObject.resolveRoot)
-      ? optionsAsObject.resolveRoot
-      : path.resolve(compiler.options.context || process.cwd(), optionsAsObject.resolveRoot)
+  const resolveRoot = options.resolveRoot
+    ? path.isAbsolute(options.resolveRoot)
+      ? options.resolveRoot
+      : path.resolve(compiler.options.context || process.cwd(), options.resolveRoot)
     : undefined;
   const normalizedOptions = {
-    ...optionsAsObject,
+    ...options,
     ...(resolveRoot ? { resolveRoot } : {}),
   };
   const typescriptRuntimeConfig = resolveTypeScriptRuntimeConfig(normalizedOptions);
 
   return {
-    enabled: Boolean(options) || options === undefined,
     memoryLimit: 8192,
     build: false,
-    mode: optionsAsObject.build ? 'write-tsbuildinfo' : 'readonly',
+    mode: options.build ? 'write-tsbuildinfo' : 'readonly',
     profile: false,
     ...normalizedOptions,
     ...typescriptRuntimeConfig,
