@@ -233,7 +233,7 @@ function tapStartToRunTypeScriptGo(
       if (
         state.watching &&
         dependenciesPromise &&
-        !shouldRefreshTypeScriptGoDependencies(state.lastDependencies, changes.filesChange)
+        !shouldRefreshTypeScriptGoDependencies(state.lastDependencies, changes)
       ) {
         debug(`Reusing cached tsgo dependencies, iteration ${iteration}.`);
         return dependenciesPromise;
@@ -280,9 +280,6 @@ function tapStartToRunTypeScriptGo(
               );
               // Superseded reference builds finish emitting, but their issues are stale.
               if (iteration !== state.iteration) return undefined;
-              if (state.aggregatedFilesChange === changes.aggregatedFilesChange) {
-                state.aggregatedFilesChange = undefined;
-              }
               if (state.abortController === abortController) {
                 if (issues.some(isTypeScriptGoIssue)) {
                   canReuseIssues = false;

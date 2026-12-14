@@ -1,7 +1,6 @@
 import type * as rspack from '@rspack/core';
 
-import type { FilesChange } from '../files-change.js';
-import { consumeFilesChange } from '../files-change.js';
+import { aggregateFilesChanges, consumeFilesChange, type FilesChange } from '../files-change.js';
 import { getInfrastructureLogger } from '../infrastructure-logger.js';
 import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
 import { dependenciesPool, issuesPool } from '../plugin-pools.js';
@@ -24,6 +23,7 @@ function tapStartToRunWorkers(
   state: TsCheckerRspackPluginState,
 ) {
   const { log, debug } = getInfrastructureLogger(compiler);
+  let pendingChanges: FilesChange | undefined;
 
   compiler.hooks.run.tap('TsCheckerRspackPlugin', () => {
     if (!state.initialized) {
@@ -96,11 +96,25 @@ function tapStartToRunWorkers(
       .catch(() => undefined)
       .then(async () => {
         const changes = await startPromise;
-        if (!changes || abortController.signal.aborted) {
-          return undefined;
-        }
+        if (!changes) return undefined;
 
-        const { aggregatedFilesChange } = changes;
+        // Merge in compilation order, even if start hooks finish out of order.
+        // Keep canceled changes for the next check.
+        const aggregatedFilesChange = pendingChanges
+          ? aggregateFilesChanges([pendingChanges, changes])
+          : changes;
+        if (pendingChanges) {
+          debug(
+            [
+              `Aggregating with previous files change, iteration ${iteration}.`,
+              `  Changed files: ${JSON.stringify(aggregatedFilesChange.changedFiles)}`,
+              `  Deleted files: ${JSON.stringify(aggregatedFilesChange.deletedFiles)}`,
+            ].join('\n'),
+          );
+        }
+        pendingChanges = aggregatedFilesChange;
+        if (abortController.signal.aborted) return undefined;
+
         debug(`Submitting the getIssuesWorker to the pool, iteration ${iteration}.`);
         return issuesPool.submit(async () => {
           try {
@@ -113,9 +127,7 @@ function tapStartToRunWorkers(
               // Returning the dependencies here avoids starting a second worker.
               reuseIssuesWorkerForDependencies,
             );
-            if (state.aggregatedFilesChange === aggregatedFilesChange) {
-              state.aggregatedFilesChange = undefined;
-            }
+            pendingChanges = undefined;
             if (state.abortController === abortController) {
               state.abortController = undefined;
             }
@@ -145,7 +157,7 @@ function tapStartToRunWorkers(
       return dependenciesPool.submit(async () => {
         try {
           debug(`Running the getDependenciesWorker, iteration ${iteration}.`);
-          return await getDependenciesWorker(changes.filesChange);
+          return await getDependenciesWorker(changes);
         } catch (error) {
           reportCheckerError(error, compilation, config, state);
           return undefined;
