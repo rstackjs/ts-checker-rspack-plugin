@@ -50,7 +50,6 @@ describe('typescript/type-script-support', () => {
         semantic: true,
         syntactic: false,
       },
-      enabled: true,
       memoryLimit: 8192,
       profile: false,
       typescriptPath: require.resolve('typescript'),
