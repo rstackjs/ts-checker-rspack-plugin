@@ -96,7 +96,7 @@ class InclusiveNodeWatchFileSystem implements WatchFileSystem {
     callback,
     callbackUndelayed,
   ) => {
-    const { debug } = getInfrastructureLogger(this.compiler);
+    const { debug, warn, error } = getInfrastructureLogger(this.compiler);
 
     clearFilesChange(this.compiler);
     const isIgnored = createIsIgnored(
@@ -177,6 +177,11 @@ class InclusiveNodeWatchFileSystem implements WatchFileSystem {
         awaitWriteFinish: true,
       });
 
+      dirWatcher.on('error', (err) => {
+        const isBusy = err instanceof Error && 'code' in err && err.code === 'EBUSY';
+        const log = isBusy ? warn : error;
+        log(`Error watching directory "${dirToWatch}"`, err);
+      });
       dirWatcher.on('add', async (file, stats) => {
         if (this.paused) {
           return;

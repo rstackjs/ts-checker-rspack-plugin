@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { rspack } from '@rspack/core';
-import chokidar, { type FSWatcher } from 'chokidar';
+import chokidar, { FSWatcher } from 'chokidar';
 
 import { createPluginState } from '../../../src/plugin-state';
 import {
@@ -111,6 +111,38 @@ describe('createIsIgnored', () => {
 });
 
 describe('InclusiveNodeWatchFileSystem', () => {
+  it.each([
+    { code: 'EBUSY', level: 'warn' },
+    { code: 'ENOSPC', level: 'error' },
+  ])('logs $code from directory watchers at the $level level', ({ code, level }) => {
+    const dirWatcher = new FSWatcher();
+    const chokidarWatch = rs.spyOn(chokidar, 'watch').mockReturnValue(dirWatcher);
+    const compiler = rspack({});
+    const log = rs.fn(() => true);
+    compiler.hooks.infrastructureLog.tap('test', log);
+    const pluginState = createPluginState();
+    const dir = process.cwd();
+    pluginState.lastDependencies = { files: [], dirs: [dir], excluded: [], extensions: ['.ts'] };
+    assert(compiler.watchFileSystem);
+    const watching = new InclusiveNodeWatchFileSystem(
+      compiler.watchFileSystem,
+      compiler,
+      pluginState,
+    ).watch([], [], [], Date.now(), {}, rs.fn(), rs.fn());
+
+    try {
+      const error = Object.assign(new Error(code), { code });
+      dirWatcher.emit('error', error);
+      expect(log).toHaveBeenCalledWith('TsCheckerRspackPlugin', level, [
+        expect.stringContaining(dir),
+        error,
+      ]);
+    } finally {
+      watching.close();
+      chokidarWatch.mockRestore();
+    }
+  });
+
   it('matches complete mapper suffixes for added and removed files', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ts-checker-mapper-watch-'));
     const chokidarWatch = rs.spyOn(chokidar, 'watch');
