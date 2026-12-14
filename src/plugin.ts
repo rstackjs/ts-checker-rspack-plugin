@@ -34,11 +34,6 @@ class TsCheckerRspackPlugin {
   static readonly issuesPool = issuesPool;
   static readonly dependenciesPool = dependenciesPool;
 
-  /**
-   * @deprecated Use TsCheckerRspackPlugin.issuesPool instead
-   */
-  static readonly pool = issuesPool;
-
   private readonly options: TsCheckerRspackPluginOptions;
 
   constructor(options: TsCheckerRspackPluginOptions = {}) {
