@@ -118,7 +118,7 @@ describe('InclusiveNodeWatchFileSystem', () => {
     const dirWatcher = new FSWatcher();
     const chokidarWatch = rs.spyOn(chokidar, 'watch').mockReturnValue(dirWatcher);
     const compiler = rspack({});
-    const log = rs.fn(() => true);
+    const log = rs.fn(() => true as const);
     compiler.hooks.infrastructureLog.tap('test', log);
     const pluginState = createPluginState();
     const dir = process.cwd();
