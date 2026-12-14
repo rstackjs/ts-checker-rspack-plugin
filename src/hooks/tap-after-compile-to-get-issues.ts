@@ -8,6 +8,8 @@ import { getPluginHooks } from '../plugin-hooks.js';
 import type { TsCheckerRspackPluginState } from '../plugin-state.js';
 import { isTypeScriptGoIssue } from '../typescript/type-script-go-runner.js';
 
+import { reportCheckerError } from './report-checker-error.js';
+
 function tapAfterCompileToGetIssues(
   compiler: rspack.Compiler,
   config: TsCheckerRspackPluginConfig,
@@ -27,7 +29,7 @@ function tapAfterCompileToGetIssues(
     try {
       issues = await state.issuesPromise;
     } catch (error) {
-      hooks.error.call(error, compilation);
+      reportCheckerError(error, compilation, config, state);
       return;
     }
 

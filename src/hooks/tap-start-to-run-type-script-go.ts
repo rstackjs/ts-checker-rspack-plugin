@@ -20,6 +20,7 @@ import {
 } from '../typescript/type-script-go-runner.js';
 
 import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap.js';
+import { reportCheckerError } from './report-checker-error.js';
 import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues.js';
 import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues.js';
 
@@ -312,7 +313,7 @@ function tapStartToRunTypeScriptGo(
             if (state.abortController === abortController) {
               canReuseIssues = false;
             }
-            hooks.error.call(error, compilation);
+            reportCheckerError(error, compilation, config, state);
             return undefined;
           });
       });

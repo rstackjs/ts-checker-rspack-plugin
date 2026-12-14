@@ -4,7 +4,6 @@ import type * as rspack from '@rspack/core';
 
 import { tapAfterCompileToAddDependencies } from './hooks/tap-after-compile-to-add-dependencies.js';
 import { tapAfterEnvironmentToPatchWatching } from './hooks/tap-after-environment-to-patch-watching.js';
-import { tapErrorToLogMessage } from './hooks/tap-error-to-log-message.js';
 import { tapStartToRunWorkers } from './hooks/tap-start-to-run-workers.js';
 import { tapStartToRunTypeScriptGo } from './hooks/tap-start-to-run-type-script-go.js';
 import { tapStopToTerminateWorkers } from './hooks/tap-stop-to-terminate-workers.js';
@@ -54,7 +53,6 @@ class TsCheckerRspackPlugin {
       tapAfterEnvironmentToPatchWatching(compiler, state);
       tapStartToRunTypeScriptGo(compiler, config, state);
       tapAfterCompileToAddDependencies(compiler, config, state);
-      tapErrorToLogMessage(compiler, config);
       return;
     }
 
@@ -72,7 +70,6 @@ class TsCheckerRspackPlugin {
     tapStartToRunWorkers(compiler, getIssuesWorker, getDependenciesWorker, config, state);
     tapAfterCompileToAddDependencies(compiler, config, state);
     tapStopToTerminateWorkers(compiler, getIssuesWorker, getDependenciesWorker, state);
-    tapErrorToLogMessage(compiler, config);
   }
 }
 
