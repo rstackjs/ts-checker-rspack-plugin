@@ -1,10 +1,8 @@
 import type * as rspack from '@rspack/core';
 
-import type { FilesChange } from '../files-change.js';
-import { aggregateFilesChanges, consumeFilesChange } from '../files-change.js';
+import { aggregateFilesChanges, consumeFilesChange, type FilesChange } from '../files-change.js';
 import { getInfrastructureLogger } from '../infrastructure-logger.js';
 import type { TsCheckerRspackPluginConfig } from '../plugin-config.js';
-import { getPluginHooks } from '../plugin-hooks.js';
 import { dependenciesPool, issuesPool } from '../plugin-pools.js';
 import type { TsCheckerRspackPluginState } from '../plugin-state.js';
 import type { RpcWorker } from '../rpc/index.js';
@@ -13,6 +11,7 @@ import type { GetIssuesWorker } from '../typescript/worker/get-issues-worker.js'
 
 import { interceptDoneToGetDevServerTap } from './intercept-done-to-get-dev-server-tap.js';
 import { reportCheckerError } from './report-checker-error.js';
+import { runStartHook } from './run-start-hook.js';
 import { tapAfterCompileToGetIssues } from './tap-after-compile-to-get-issues.js';
 import { tapDoneToAsyncGetIssues } from './tap-done-to-async-get-issues.js';
 
@@ -23,8 +22,8 @@ function tapStartToRunWorkers(
   config: TsCheckerRspackPluginConfig,
   state: TsCheckerRspackPluginState,
 ) {
-  const hooks = getPluginHooks(compiler);
   const { log, debug } = getInfrastructureLogger(compiler);
+  let pendingChanges: FilesChange | undefined;
 
   compiler.hooks.run.tap('TsCheckerRspackPlugin', () => {
     if (!state.initialized) {
@@ -54,7 +53,7 @@ function tapStartToRunWorkers(
     }
   });
 
-  compiler.hooks.compilation.tap('TsCheckerRspackPlugin', async (compilation) => {
+  compiler.hooks.compilation.tap('TsCheckerRspackPlugin', (compilation) => {
     if (compilation.compiler !== compiler) {
       // run only for the compiler that the plugin was registered for
       return;
@@ -88,30 +87,33 @@ function tapStartToRunWorkers(
       log('Calling reporter service for single check.');
     }
 
-    filesChange = await hooks.start.promise(filesChange, compilation);
-    let aggregatedFilesChange = filesChange;
-    if (state.aggregatedFilesChange) {
-      aggregatedFilesChange = aggregateFilesChanges([state.aggregatedFilesChange, filesChange]);
-      debug(
-        [
-          `Aggregating with previous files change, iteration ${iteration}.`,
-          `  Changed files: ${JSON.stringify(aggregatedFilesChange.changedFiles)}`,
-          `  Deleted files: ${JSON.stringify(aggregatedFilesChange.deletedFiles)}`,
-        ].join('\n'),
-      );
-    }
-    state.aggregatedFilesChange = aggregatedFilesChange;
+    const startPromise = runStartHook(compilation, config, state, filesChange);
     const reuseIssuesWorkerForDependencies = !state.watching || !config.async;
 
     // submit one at a time for a single compiler
     const workerResultPromise = (state.issuesPromise || Promise.resolve())
       // resolve to undefined on error
       .catch(() => undefined)
-      .then(() => {
-        // early return
-        if (abortController.signal.aborted) {
-          return undefined;
+      .then(async () => {
+        const changes = await startPromise;
+        if (!changes) return undefined;
+
+        // Merge in compilation order, even if start hooks finish out of order.
+        // Keep canceled changes for the next check.
+        const aggregatedFilesChange = pendingChanges
+          ? aggregateFilesChanges([pendingChanges, changes])
+          : changes;
+        if (pendingChanges) {
+          debug(
+            [
+              `Aggregating with previous files change, iteration ${iteration}.`,
+              `  Changed files: ${JSON.stringify(aggregatedFilesChange.changedFiles)}`,
+              `  Deleted files: ${JSON.stringify(aggregatedFilesChange.deletedFiles)}`,
+            ].join('\n'),
+          );
         }
+        pendingChanges = aggregatedFilesChange;
+        if (abortController.signal.aborted) return undefined;
 
         debug(`Submitting the getIssuesWorker to the pool, iteration ${iteration}.`);
         return issuesPool.submit(async () => {
@@ -125,9 +127,7 @@ function tapStartToRunWorkers(
               // Returning the dependencies here avoids starting a second worker.
               reuseIssuesWorkerForDependencies,
             );
-            if (state.aggregatedFilesChange === aggregatedFilesChange) {
-              state.aggregatedFilesChange = undefined;
-            }
+            pendingChanges = undefined;
             if (state.abortController === abortController) {
               state.abortController = undefined;
             }
@@ -151,18 +151,21 @@ function tapStartToRunWorkers(
 
     // Keep dependency collection independent in async watch mode so diagnostics
     // can finish after the compilation without delaying dependency registration.
-    debug(`Submitting the getDependenciesWorker to the pool, iteration ${iteration}.`);
-    state.dependenciesPromise = dependenciesPool.submit(async () => {
-      try {
-        debug(`Running the getDependenciesWorker, iteration ${iteration}.`);
-        return await getDependenciesWorker(filesChange);
-      } catch (error) {
-        reportCheckerError(error, compilation, config, state);
-        return undefined;
-      } finally {
-        debug(`The getDependenciesWorker finished its job, iteration ${iteration}.`);
-      }
-    }); // don't pass abortController.signal because getDependencies() is blocking
+    state.dependenciesPromise = startPromise.then((changes) => {
+      if (!changes) return undefined;
+      debug(`Submitting the getDependenciesWorker to the pool, iteration ${iteration}.`);
+      return dependenciesPool.submit(async () => {
+        try {
+          debug(`Running the getDependenciesWorker, iteration ${iteration}.`);
+          return await getDependenciesWorker(changes);
+        } catch (error) {
+          reportCheckerError(error, compilation, config, state);
+          return undefined;
+        } finally {
+          debug(`The getDependenciesWorker finished its job, iteration ${iteration}.`);
+        }
+      }); // don't pass abortController.signal because getDependencies() is blocking
+    });
   });
 }
 
