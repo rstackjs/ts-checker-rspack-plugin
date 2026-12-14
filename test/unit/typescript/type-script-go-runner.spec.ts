@@ -59,6 +59,7 @@ describe('typescript/type-script-go-runner', () => {
   }
 
   afterEach(() => {
+    rs.unstubAllEnvs();
     for (const tempDir of tempDirs.splice(0)) {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -275,6 +276,25 @@ describe('typescript/type-script-go-runner', () => {
         severity: 'error',
       },
     ]);
+  });
+
+  it('resolves tsgo diagnostic paths when PWD points to a symlink', async () => {
+    const { runTypeScriptGo } = await import('src/typescript/type-script-go-runner');
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ts-checker-pwd-')));
+    tempDirs.push(root);
+    const context = path.join(root, 'real', 'project');
+    const link = path.join(root, 'link');
+    const configFile = path.join(context, 'tsconfig.json');
+    const file = path.join(context, 'index.ts');
+    fs.mkdirSync(context, { recursive: true });
+    fs.symlinkSync(context, link, process.platform === 'win32' ? 'junction' : 'dir');
+    fs.writeFileSync(configFile, JSON.stringify({ files: ['index.ts'] }));
+    fs.writeFileSync(file, 'const value: number = "invalid";');
+    rs.stubEnv('PWD', link);
+
+    const issues = await runTypeScriptGo({ ...config, context, configFile }, console);
+
+    expect(issues).toMatchObject([{ code: 'TS2322', file }]);
   });
 
   it('parses tsgo diagnostic headers with code, file, location and message', async () => {
