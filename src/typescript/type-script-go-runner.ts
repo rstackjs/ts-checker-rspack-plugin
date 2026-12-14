@@ -322,6 +322,8 @@ async function runTypeScriptGo(
     let output = '';
     const childProcess = spawn(executable, args, {
       cwd: config.context,
+      // tsgo can report paths relative to an inherited PWD that aliases cwd via a symlink.
+      env: { ...process.env, PWD: path.resolve(config.context) },
       stdio: ['inherit', 'pipe', 'pipe'],
     });
 
