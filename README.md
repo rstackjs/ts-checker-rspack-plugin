@@ -486,11 +486,23 @@ interface IssueOptions {
 interface Issue {
   severity: 'error' | 'warning';
   code: string;
-  // file field supports glob matching
+  message: string;
   file?: string;
+  location?: {
+    start: IssuePosition;
+    end: IssuePosition;
+  };
 }
 
-type IssueMatch = Partial<Issue>;
+interface IssuePosition {
+  /** 1-based line number. */
+  line: number;
+  /** 1-based column number. */
+  column: number;
+}
+
+// The file field in an issue match supports glob patterns.
+type IssueMatch = Partial<Pick<Issue, 'severity' | 'code' | 'file'>>;
 type IssuePredicate = (issue: Issue) => boolean;
 type IssuePredicateOption = IssuePredicate | IssueMatch | (IssuePredicate | IssueMatch)[];
 ```
@@ -502,7 +514,7 @@ Limits reported issues to those matching the provided issue match object or pred
 - If `object`, defines issue properties that should be [matched](src/issue/issue-match.ts).
 - If `function`, acts as a predicate where `issue` is an argument.
 
-- **Type:** `IssueFilter`
+- **Type:** `IssuePredicateOption`
 - **Default:** `undefined`
 - **Example:**
 
@@ -520,7 +532,7 @@ new TsCheckerRspackPlugin({
 
 Excludes issues matching the provided issue match object or predicate.
 
-- **Type:** `IssueFilter`
+- **Type:** `IssuePredicateOption`
 - **Default:** `undefined`
 - **Example:**
 
@@ -567,7 +579,7 @@ This plugin provides some custom Rspack hooks:
 | --------- | -------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `start`   | `AsyncSeriesWaterfallHook` | `change, compilation` | Starts issues checking for a compilation. It's an async waterfall hook, so you can modify the list of changed and removed files or delay the start of the service. |
 | `waiting` | `SyncHook`                 | `compilation`         | Waiting for the issues checking.                                                                                                                                   |
-| `error`   | `SyncHook`                 | `compilation`         | An error occurred during issues checking.                                                                                                                          |
+| `error`   | `SyncHook`                 | `error, compilation`  | An error occurred during issues checking.                                                                                                                          |
 | `issues`  | `SyncWaterfallHook`        | `issues, compilation` | Issues have been received and will be reported. It's a waterfall hook, so you can modify the list of received issues.                                              |
 
 Pass the [Rspack compiler](https://rspack.rs/api/javascript-api/compiler) to `TsCheckerRspackPlugin.getCompilerHooks()` to access the plugin's [tapable](https://github.com/webpack/tapable) hooks.
