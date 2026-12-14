@@ -563,13 +563,12 @@ new TsCheckerRspackPlugin({
 
 This plugin provides some custom Rspack hooks:
 
-| Hook key   | Type                       | Params                | Description                                                                                                                                                        |
-| ---------- | -------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `start`    | `AsyncSeriesWaterfallHook` | `change, compilation` | Starts issues checking for a compilation. It's an async waterfall hook, so you can modify the list of changed and removed files or delay the start of the service. |
-| `waiting`  | `SyncHook`                 | `compilation`         | Waiting for the issues checking.                                                                                                                                   |
-| `canceled` | `SyncHook`                 | `compilation`         | Issues checking for the compilation has been canceled.                                                                                                             |
-| `error`    | `SyncHook`                 | `compilation`         | An error occurred during issues checking.                                                                                                                          |
-| `issues`   | `SyncWaterfallHook`        | `issues, compilation` | Issues have been received and will be reported. It's a waterfall hook, so you can modify the list of received issues.                                              |
+| Hook key  | Type                       | Params                | Description                                                                                                                                                        |
+| --------- | -------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `start`   | `AsyncSeriesWaterfallHook` | `change, compilation` | Starts issues checking for a compilation. It's an async waterfall hook, so you can modify the list of changed and removed files or delay the start of the service. |
+| `waiting` | `SyncHook`                 | `compilation`         | Waiting for the issues checking.                                                                                                                                   |
+| `error`   | `SyncHook`                 | `compilation`         | An error occurred during issues checking.                                                                                                                          |
+| `issues`  | `SyncWaterfallHook`        | `issues, compilation` | Issues have been received and will be reported. It's a waterfall hook, so you can modify the list of received issues.                                              |
 
 Pass the [Rspack compiler](https://rspack.rs/api/javascript-api/compiler) to `TsCheckerRspackPlugin.getCompilerHooks()` to access the plugin's [tapable](https://github.com/webpack/tapable) hooks.
 This example logs a message while the checker is running and filters out warnings.

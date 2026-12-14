@@ -16,7 +16,6 @@ function createPluginHooks() {
       'compilation',
     ]),
     waiting: new SyncHook<[rspack.Compilation]>(['compilation']),
-    canceled: new SyncHook<[rspack.Compilation]>(['compilation']),
     error: new SyncHook<[unknown, rspack.Compilation]>(['error', 'compilation']),
     issues: new SyncWaterfallHook<[Issue[], rspack.Compilation | undefined]>([
       'issues',
@@ -33,7 +32,6 @@ function forwardPluginHooks(
 ) {
   source.start.tapPromise('TsCheckerRspackPlugin', target.start.promise);
   source.waiting.tap('TsCheckerRspackPlugin', target.waiting.call);
-  source.canceled.tap('TsCheckerRspackPlugin', target.canceled.call);
   source.error.tap('TsCheckerRspackPlugin', target.error.call);
   source.issues.tap('TsCheckerRspackPlugin', target.issues.call);
 }
