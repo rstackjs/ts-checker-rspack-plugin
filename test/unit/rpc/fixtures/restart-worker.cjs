@@ -5,6 +5,19 @@ process.on('message', (message) => {
       return;
     }
 
+    if (message.args?.[0] === 'stdio') {
+      process.send({
+        type: 'resolve',
+        id: message.id,
+        value: {
+          stdinIsTTY: Boolean(process.stdin.isTTY),
+          stdoutIsTTY: Boolean(process.stdout.isTTY),
+          stderrIsTTY: Boolean(process.stderr.isTTY),
+        },
+      });
+      return;
+    }
+
     process.send({
       type: 'resolve',
       id: message.id,

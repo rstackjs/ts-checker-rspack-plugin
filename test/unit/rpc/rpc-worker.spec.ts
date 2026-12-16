@@ -20,4 +20,25 @@ describe('rpc/rpc-worker', () => {
       worker.terminate();
     }
   });
+
+  it('does not inherit TTY stdio handles in the worker process', async () => {
+    const worker = createRpcWorker<
+      (action: 'stdio') => {
+        stdinIsTTY: boolean;
+        stdoutIsTTY: boolean;
+        stderrIsTTY: boolean;
+      }
+    >(path.resolve(process.cwd(), 'test/unit/rpc/fixtures/restart-worker.cjs'), {});
+
+    try {
+      const stdio = await worker('stdio');
+      expect(stdio).toEqual({
+        stdinIsTTY: false,
+        stdoutIsTTY: false,
+        stderrIsTTY: false,
+      });
+    } finally {
+      worker.terminate();
+    }
+  });
 });
