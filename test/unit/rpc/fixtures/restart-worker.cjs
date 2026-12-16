@@ -18,6 +18,18 @@ process.on('message', (message) => {
       return;
     }
 
+    if (message.args?.[0] === 'write') {
+      const size = message.args?.[1] || 0;
+      process.stdout.write('x'.repeat(size), () => {
+        process.send({
+          type: 'resolve',
+          id: message.id,
+          value: size,
+        });
+      });
+      return;
+    }
+
     process.send({
       type: 'resolve',
       id: message.id,

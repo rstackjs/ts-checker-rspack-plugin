@@ -45,15 +45,17 @@ function createRpcWorker<T extends RpcMethod>(
       }
       if (!childProcess?.connected) {
         childProcess = child_process.fork(modulePath, options);
-        childProcess.stdout?.pipe(process.stdout, { end: false });
-        childProcess.stderr?.pipe(process.stderr, { end: false });
+        childProcess.stdout?.on('data', (chunk) => {
+          process.stdout.write(chunk);
+        });
+        childProcess.stderr?.on('data', (chunk) => {
+          process.stderr.write(chunk);
+        });
         remoteMethod = wrapRpc<T>(childProcess);
       }
     },
     terminate() {
       if (childProcess) {
-        childProcess.stdout?.unpipe(process.stdout);
-        childProcess.stderr?.unpipe(process.stderr);
         childProcess.kill('SIGTERM');
         childProcess = undefined;
         remoteMethod = undefined;
