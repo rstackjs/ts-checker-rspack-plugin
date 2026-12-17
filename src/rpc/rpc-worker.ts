@@ -25,7 +25,9 @@ function createRpcWorker<T extends RpcMethod>(
       ...process.env,
       [WORKER_DATA_ENV_KEY]: JSON.stringify(data || {}),
     },
-    stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
+    // Avoid inheriting TTY stdio fds so exiting workers cannot call
+    // tcsetattr/TCSETS via Node's ResetStdio and clobber the parent shell's termios.
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     serialization: 'advanced',
   };
   if (memoryLimit) {
@@ -43,6 +45,12 @@ function createRpcWorker<T extends RpcMethod>(
       }
       if (!childProcess?.connected) {
         childProcess = child_process.fork(modulePath, options);
+        childProcess.stdout?.on('data', (chunk) => {
+          process.stdout.write(chunk);
+        });
+        childProcess.stderr?.on('data', (chunk) => {
+          process.stderr.write(chunk);
+        });
         remoteMethod = wrapRpc<T>(childProcess);
       }
     },
