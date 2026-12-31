@@ -37,7 +37,7 @@ describe('typescript/type-scripts-worker-config', () => {
     return resolveRoot;
   }
 
-  function createTypeScriptPackage(version: string, resolveRoot?: string) {
+  function createTypeScriptPackage(version: string, resolveRoot?: string, name = 'typescript') {
     const packagePath = resolveRoot
       ? path.join(resolveRoot, 'node_modules', 'typescript')
       : fs.mkdtempSync(path.join(os.tmpdir(), 'ts-checker-typescript-config-'));
@@ -52,7 +52,7 @@ describe('typescript/type-scripts-worker-config', () => {
     fs.writeFileSync(
       path.join(packagePath, 'package.json'),
       JSON.stringify({
-        name: 'typescript',
+        name,
         version,
         main: 'lib/typescript.js',
         bin: {
@@ -218,6 +218,22 @@ describe('typescript/type-scripts-worker-config', () => {
       ...configuration,
       useNativeChecker: true,
       typescriptPath: packageJsonPath,
+    });
+  });
+
+  it.each([
+    ['tsrs', '7.1.0', true],
+    ['tsrs', '0.25.0-ts7.1.0-beta', false],
+    ['another-checker', '7.1.0', false],
+  ])('detects a native checker in %s %s: %s', async (name, version, useNativeChecker) => {
+    const typescriptPath = createTypeScriptPackage(version, undefined, name);
+    const { createTypeScriptWorkerConfig } =
+      await import('src/typescript/type-script-worker-config');
+
+    expect(createTypeScriptWorkerConfig(compiler, { typescriptPath })).toEqual({
+      ...configuration,
+      useNativeChecker,
+      typescriptPath,
     });
   });
 

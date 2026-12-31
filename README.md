@@ -469,6 +469,16 @@ export default {
 };
 ```
 
+Use [tsrs](https://github.com/oxc-project/tsrs) 7 as the native checker, for example when `typescript` has to stay on version 6:
+
+```js
+new TsCheckerRspackPlugin({
+  typescript: {
+    typescriptPath: fileURLToPath(import.meta.resolve('tsrs/package.json')),
+  },
+});
+```
+
 ## Issues options
 
 Options for the issues filtering (`issue` option object).
